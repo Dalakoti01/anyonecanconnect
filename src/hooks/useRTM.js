@@ -1,34 +1,40 @@
-"use client"
+"use client";
 
-import { increamentUnreadMessage, setMessages } from "@/redux/chatSlice";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import {
+  increamentUnreadMessage,
+  setMessages,
+} from "@/redux/chatSlice";
+import { useSocket } from "@/context/SocketContext";
 
-const useRTM = ({ selectedUser }) => {
-    const dispatch = useDispatch();
-    const { socket } = useSelector(store => store.socketio);
-    const { messages } = useSelector(store => store.chat);
+const useRTM = (selectedUser) => {
+  const dispatch = useDispatch();
+  const socketRef = useSocket();
+  const socket = socketRef.current;
+  const { messages } = useSelector((store) => store.chat);
+  const { user } = useSelector((store) => store.auth);
 
-    useEffect(() => {
-        const handleNewMessage = (newMessage) => {
-            dispatch(setMessages([...messages, newMessage]));
+  useEffect(() => {
+    if (!socket) return;
 
-            // If the message is not from the currently selected user, increase unread count
-            if (selectedUser?._id !== newMessage.senderId) {
-                dispatch(increamentUnreadMessage());
-            }
-        };
+    const handleNewMessage = (newMessage) => {
+      dispatch(setMessages([...messages, newMessage]));
 
-        socket?.on('newMessage', handleNewMessage);
+      // If chat is NOT open with sender → unread count
+      if (selectedUser?._id !== newMessage.sendersId) {
+        dispatch(increamentUnreadMessage(newMessage.sendersId));
+      }
+    };
 
-        // Cleanup function to avoid duplicate listeners
-        return () => {
-            socket?.off('newMessage', handleNewMessage);
-        };
+    socket.on("newMessage", handleNewMessage);
 
-    }, [socket, messages, selectedUser, dispatch]); // Correct dependencies
+    return () => {
+      socket.off("newMessage", handleNewMessage);
+    };
+  }, [socket, messages, selectedUser, dispatch, user?._id]);
 
-    return null; // Hooks don't return JSX
+  return null;
 };
 
 export default useRTM;

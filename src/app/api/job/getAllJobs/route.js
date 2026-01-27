@@ -3,6 +3,7 @@ import { getUserIdFromRequest } from "@/lib/getUserIdFromRequest";
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/userModels";
 import Job from "@/models/jobModels";
+import Application from "@/models/applicationModel";
 
 // GET /api/job/allActiveJobs?keyword=abc
 export async function GET(req) {

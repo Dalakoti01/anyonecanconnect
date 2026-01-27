@@ -9,43 +9,50 @@ export async function GET(req) {
 
   try {
     const currentUserId = await getUserIdFromRequest(req);
+    console.log("Current User ID:", currentUserId);
 
-    // Find all conversations that include this user
+    // 🔒 AUTH GUARD (CRITICAL)
+    if (!currentUserId) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const currentUserStr = currentUserId.toString();
+
     const conversations = await Conversation.find({
       participants: currentUserId,
     });
 
-    // Collect the other participants (not the logged-in user)
     const otherUserIds = new Set();
 
     conversations.forEach((conv) => {
+      if (!Array.isArray(conv.participants)) return;
+
       conv.participants.forEach((participantId) => {
-        if (participantId.toString() !== currentUserId) {
-          otherUserIds.add(participantId.toString());
+        if (!participantId) return;
+
+        const participantStr = participantId.toString();
+        if (participantStr !== currentUserStr) {
+          otherUserIds.add(participantStr);
         }
       });
     });
 
-    // Fetch only clients from those users
     const clients = await User.find({
       _id: { $in: Array.from(otherUserIds) },
       role: "client",
     });
 
     return NextResponse.json(
-      {
-        success: true,
-        clients,
-      },
+      { success: true, clients },
       { status: 200 }
     );
   } catch (err) {
     console.error("Error in getClientContacts:", err);
     return NextResponse.json(
-      {
-        success: false,
-        message: "Internal Server Error",
-      },
+      { success: false, message: "Internal Server Error" },
       { status: 500 }
     );
   }

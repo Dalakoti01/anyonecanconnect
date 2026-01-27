@@ -38,7 +38,7 @@ const UpdateChangePassword = ({ resetPassword, setResetPassword }) => {
 
     try {
       setLoading(true)
-      const res = await axios.post(
+      const res = await axios.put(
         `/api/user/changePassword`,
         formData,
         {
@@ -52,7 +52,6 @@ const UpdateChangePassword = ({ resetPassword, setResetPassword }) => {
       if (res.data.success) {
         console.log("everything is ok api success");
 
-        dispatch(setUser(res.data.user));
         toast.success(res.data.message);
         setResetPassword(false);
       }

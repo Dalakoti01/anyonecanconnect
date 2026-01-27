@@ -191,7 +191,7 @@ const OpenProposal = ({ open, setOpen, app }) => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {app?.applicant?.[0]?.portfolio
+                {app?.applicant?.portfolio
                   ? "Link"
                   : "No Portfolio Submitted By The Freelancer"}
               </a>
@@ -210,18 +210,19 @@ const OpenProposal = ({ open, setOpen, app }) => {
 
             <div className="flex flex-col gap-3">
               <p className="font-bold">Payment Delivery Terms</p>
-              {app?.applicant?.paymentDeliveryTerms?.trim() ? (
-                <Badge
-                  variant="outline"
-                  className="text-blue-600 w-[137px] h-[30px] bg-blue-100"
-                >
-                  {app.applicant[0].paymentDeliveryTerms}
-                </Badge>
-              ) : (
-                <p className="text-slate-500">
-                  No specific payment delivery terms demanded
-                </p>
-              )}
+             {app?.applicant?.paymentDeliveryTerms?.length > 0 ? (
+  <Badge
+    variant="outline"
+    className="text-blue-600 w-[137px] h-[30px] bg-blue-100"
+  >
+    {app.applicant.paymentDeliveryTerms}
+  </Badge>
+) : (
+  <p className="text-slate-500">
+    No specific payment delivery terms demanded
+  </p>
+)}
+
             </div>
           </div>
         </div>

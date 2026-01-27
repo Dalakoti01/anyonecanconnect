@@ -91,7 +91,7 @@ const email = searchParams.get("email");
       if (res.data.success) {
         setSuccess(true);
         toast.success(res.data.message);
-        router.push("/freelancer");
+        router.push("/login");
       }
 
       // For demo purposes, accept '123456' as valid OTP

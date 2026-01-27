@@ -211,7 +211,7 @@ const FreelancerHome = () => {
         <div className="max-w-7xl w-full bg-white rounded-lg shadow-xl p-4 md:p-5 flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row justify-between gap-2">
             <p className="font-bold text-lg md:text-xl">Latest Activity</p>
-            <p onClick={() => router.push("/notification")} className="text-sm text-blue-600 cursor-pointer">
+            <p onClick={() => router.push("/notifications")} className="text-sm text-blue-600 cursor-pointer">
               View All Activity
             </p>
           </div>

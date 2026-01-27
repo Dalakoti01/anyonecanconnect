@@ -17,7 +17,7 @@ export async function POST(request) {
     if (!identifier || !password) {
       return NextResponse.json(
         { message: "Email/Username or password is missing", success: false },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -30,7 +30,7 @@ export async function POST(request) {
     if (!existingUser) {
       return NextResponse.json(
         { message: "Incorrect Email or Password", success: false },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -40,18 +40,18 @@ export async function POST(request) {
           message: "Please verify your email before logging in.",
           success: false,
         },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
     const isPasswordCorrect = await bcrypt.compare(
       password,
-      existingUser.password
+      existingUser.password,
     );
     if (!isPasswordCorrect) {
       return NextResponse.json(
         { message: "Incorrect Email or Password", success: false },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -96,11 +96,12 @@ export async function POST(request) {
 
     // Set token cookie with 1 hour expiry
     const cookieStore = await cookies(); // ⬅️ only this needs `await`
-cookieStore.set("token", token, {
-  httpOnly: true,
-  sameSite: "strict",
-  maxAge: 60 * 60,
-});
+    cookieStore.set("token", token, {
+      httpOnly: true,
+      sameSite: "lax", // 🔑 THIS IS THE FIX
+      maxAge: 60 * 60,
+      path: "/", // good practice
+    });
 
     return NextResponse.json(
       {
@@ -109,7 +110,7 @@ cookieStore.set("token", token, {
         success: true,
         token,
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     console.log("Login error:", error);
@@ -118,7 +119,7 @@ cookieStore.set("token", token, {
         message: "An error occurred in the login logic",
         success: false,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

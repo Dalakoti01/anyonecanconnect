@@ -5,72 +5,65 @@ import Conversation from "@/models/conversationSchema";
 import Message from "@/models/messageSchema";
 import Notification from "@/models/notificationSchema";
 import User from "@/models/userModels";
-import { getReceiverSocketId, io } from "../../../../../../socket/server";
-// import { getRecieverSocketId, io } from "@/lib/socket"; // Uncomment when using sockets
 
-export const runtime = "nodejs"; // So we can use params synchronously
-
+export const runtime = "nodejs";
 
 export async function POST(req, { params }) {
   await dbConnect();
 
   try {
-    const ladka = await getUserIdFromRequest(req); // sender
-    const ladki = params.id; // receiver
-    const body = await req.json();
-    const { message } = body;
+    const senderId = await getUserIdFromRequest(req);
+    const { id: receiverId } = await params;
+
+    const { message } = await req.json();
 
     if (!message) {
       return NextResponse.json(
-        { message: "Message cannot be empty", success: false },
-        { status: 401 }
+        { success: false, message: "Message cannot be empty" },
+        { status: 400 }
       );
     }
 
     let conversation = await Conversation.findOne({
-      participants: { $all: [ladka, ladki] },
+      participants: { $all: [senderId, receiverId] },
     });
 
     if (!conversation) {
       conversation = await Conversation.create({
-        participants: [ladka, ladki],
+        participants: [senderId, receiverId],
       });
     }
 
     const newMessage = await Message.create({
       message,
-      sendersId: ladka,
-      recieversId: ladki,
+      sendersId: senderId,
+      recieversId: receiverId,
     });
 
-    if (newMessage) {
-      conversation.messages.push(newMessage._id);
-    }
+    conversation.messages.push(newMessage._id);
+    await conversation.save();
 
-    await Promise.all([conversation.save(), newMessage.save()]);
-
-    const sender = await User.findById(ladka);
+    const sender = await User.findById(senderId);
 
     const notification = await Notification.create({
-      sendersDetail: ladka,
-      recieversDetail: ladki,
+      sendersDetail: senderId,
+      recieversDetail: receiverId,
       category: "Message",
-      message: `${sender?.fullName} Sent You A Message`,
+      message: `${sender?.fullName} sent you a message`,
     });
 
-    // --- SOCKET.IO IMPLEMENTATION ---
-    
-    const recieverSocketId = getReceiverSocketId(ladki);
-    console.log("recieverSocketId", recieverSocketId);
-    
-    if (recieverSocketId) {
-      console.log("Emitting to receiver socket ID:", recieverSocketId);
-      
-      io.to(recieverSocketId).emit("newMessage", newMessage);
-      io.to(recieverSocketId).emit("notification", notification);
-      console.log("messageNotification", notification);
-    }
-    
+    /* -----------------------------------------
+       🔥 TELL SOCKET SERVER TO EMIT (HTTP)
+    ------------------------------------------*/
+    await fetch("http://localhost:5001/emit-message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        receiverId,
+        message: newMessage,
+        notification,
+      }),
+    });
 
     return NextResponse.json({
       success: true,
@@ -79,7 +72,7 @@ export async function POST(req, { params }) {
   } catch (error) {
     console.error("Send message error:", error);
     return NextResponse.json(
-      { message: "Internal Server Error", success: false },
+      { success: false, message: "Internal Server Error" },
       { status: 500 }
     );
   }

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,19 +22,21 @@ import ChatAddDialog from "./Dialog/ChatAddDialog";
 import DialogProjectBrief from "./Dialog/DialogProjectBrief";
 import DialogClientsChat from "./Dialog/DialogClientsChat";
 import DialogFreelancerChat from "./Dialog/DialogFreelancerChat";
+import { useSocket } from "@/context/SocketContext";
 
 const Message = () => {
-  const {socket} = useSelector((store) => store.socketio);
   useGetAllClients();
+  const socketRef = useSocket(); // ✅ from Context
+  const socket = socketRef.current; // actual socket instance  useGetAllClients();
   const [addToChat, setAddToChat] = useState(false);
   const [textMessage, setTextMessage] = useState("");
   const { unreadMessage } = useSelector((store) => store.chat);
-  const [freelancersChat,setFreelancersChat] =useState(false)
-  const [clientsChat, setClientsChat] = useState(false)
-  const [otherUserId,setOtherUserId] = useState("")
+  const [freelancersChat, setFreelancersChat] = useState(false);
+  const [clientsChat, setClientsChat] = useState(false);
+  const [otherUserId, setOtherUserId] = useState("");
 
   const { user, userContacts, selectedUser } = useSelector(
-    (store) => store.auth
+    (store) => store.auth,
   );
   const { onlineUsers, messages } = useSelector((store) => store.chat);
   const { messagingClients } = useSelector((store) => store.auth);
@@ -42,24 +44,22 @@ const Message = () => {
   const [projectBrief, setProjectBrief] = useState(false);
   const [searchItem, setSearchItem] = useState("");
   const seenIds = new Set();
-const filteredUserContacts = userContacts
-  ?.filter((contacts) => {
-    const fullName = contacts?.fullName?.toLowerCase() || "";
-    return fullName.includes(searchItem?.toLowerCase());
-  })
-  .filter((contact) => {
-    if (seenIds.has(contact._id)) {
-      return false;
-    }
-    seenIds.add(contact._id);
-    return true;
-  });
-
-  
+  const filteredUserContacts = userContacts
+    ?.filter((contacts) => {
+      const fullName = contacts?.fullName?.toLowerCase() || "";
+      return fullName.includes(searchItem?.toLowerCase());
+    })
+    .filter((contact) => {
+      if (seenIds.has(contact._id)) {
+        return false;
+      }
+      seenIds.add(contact._id);
+      return true;
+    });
 
   const sendMessageHandler = async (e) => {
     try {
-      e.preventDefault()
+      e.preventDefault();
       const res = await axios.post(
         `/api/message/sendMessage/${selectedUser?._id}`,
         { message: textMessage },
@@ -68,18 +68,14 @@ const filteredUserContacts = userContacts
             "Content-Type": "application/json",
           },
           withCredentials: true,
-        }
+        },
       );
-
-
 
       console.log(res.data);
 
       if (res.data.success) {
         console.log("New message received from API:", res.data.newMessage);
         dispatch(setMessages([...messages, res.data.newMessage]));
-          socket?.emit("newMessage",{...res.data.newMessage, recieversId: selectedUser?._id});
-
         setTextMessage("");
       } else {
         console.error("API responded but success flag is false:", res.data);
@@ -105,7 +101,7 @@ const filteredUserContacts = userContacts
             <Plus
               onClick={() => setAddToChat(true)}
               className={` ${
-                user.role === "freelancer"
+                user?.role === "freelancer"
                   ? "hidden"
                   : "text-blue-700 cursor-pointer"
               }`}
@@ -154,7 +150,10 @@ const filteredUserContacts = userContacts
                       </p>
                     </div>
                     <Trash2
-                      onClick={() => { setClientsChat(true); setOtherUserId(user?._id)}}
+                      onClick={() => {
+                        setClientsChat(true);
+                        setOtherUserId(user?._id);
+                      }}
                     />
                     {unreadMessage[user._id] > 0 && (
                       <span className="bg-red-600 text-white text-xs px-2 py-1 rounded-full">
@@ -164,8 +163,11 @@ const filteredUserContacts = userContacts
                   </div>
                 );
               })}
-                          <DialogClientsChat open={clientsChat} setOpen={setClientsChat} otherUserId={otherUserId} />
-
+              <DialogClientsChat
+                open={clientsChat}
+                setOpen={setClientsChat}
+                otherUserId={otherUserId}
+              />
             </div>
           ) : (
             <div>
@@ -197,9 +199,9 @@ const filteredUserContacts = userContacts
                       </p>
                     </div>
                     <Trash2
-                      onClick={() =>
-                        {
-                          setFreelancersChat(true); setOtherUserId(client?._id)
+                      onClick={() => {
+                        setFreelancersChat(true);
+                        setOtherUserId(client?._id);
                       }}
                     />
                     {unreadMessage[client._id] > 0 && (
@@ -210,11 +212,14 @@ const filteredUserContacts = userContacts
                   </div>
                 );
               })}
-
             </div>
           )}
         </div>
-          <DialogFreelancerChat open={freelancersChat} setOpen={setFreelancersChat} otherUserId={otherUserId}/>
+        <DialogFreelancerChat
+          open={freelancersChat}
+          setOpen={setFreelancersChat}
+          otherUserId={otherUserId}
+        />
         <div className="flex-1 bg-white shadow-2x rounded-lg flex flex-col h-screen ">
           {selectedUser ? (
             <div className="flex flex-col h-full">
@@ -234,27 +239,26 @@ const filteredUserContacts = userContacts
                 <MessageInside selectedUser={selectedUser} />
               </div>{" "}
               <div className="p-4 border-t bg-white">
-  <form
-    onSubmit={sendMessageHandler}
-    className="flex gap-4 w-full"
-  >
-    <Input
-      className="flex-1 border rounded-lg px-3 py-2 focus:ring-transparent"
-      placeholder="Type a message..."
-      value={textMessage}
-      onChange={(e) => setTextMessage(e.target.value)}
-      type="text"
-    />
-    <Button
-      onclick ={sendMessageHandler}
-      type="submit"
-      className="px-4 py-2 bg-blue-600 text-white rounded-lg"
-    >
-      Send
-    </Button>
-  </form>
-</div>
-
+                <form
+                  onSubmit={sendMessageHandler}
+                  className="flex gap-4 w-full"
+                >
+                  <Input
+                    className="flex-1 border rounded-lg px-3 py-2 focus:ring-transparent"
+                    placeholder="Type a message..."
+                    value={textMessage}
+                    onChange={(e) => setTextMessage(e.target.value)}
+                    type="text"
+                  />
+                  <Button
+                    onclick={sendMessageHandler}
+                    type="submit"
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg"
+                  >
+                    Send
+                  </Button>
+                </form>
+              </div>
               <Button
                 onClick={() => setProjectBrief(true)}
                 variant="outline"

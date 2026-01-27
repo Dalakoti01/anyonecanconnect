@@ -1,26 +1,26 @@
 import dbConnect from "@/lib/dbConnect";
 import Conversation from "@/models/conversationSchema";
 import { NextResponse } from "next/server";
-import Message from "@/models/messageSchema";
 import { getUserIdFromRequest } from "@/lib/getUserIdFromRequest";
+import Message from "@/models/messageSchema";
 
-export const runtime = "nodejs"; // So we can use params synchronously
+export const runtime = "nodejs";
 
-
-export async function GET(req, context ) {
+export async function GET(req, { params }) {
   await dbConnect();
 
   try {
     const ladka = await getUserIdFromRequest(req); // sender
-   const { params } = context;
-  const ladki =   params.id;
+
+    // ✅ CORRECT WAY (important)
+    const { id: ladki } = await params;
 
     const conversation = await Conversation.findOne({
       participants: { $all: [ladka, ladki] },
     }).populate({
       path: "messages",
       populate: {
-        path: "projectBrief", // assuming this is a Job reference in each message
+        path: "projectBrief",
         model: "Job",
       },
     });

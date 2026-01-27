@@ -1,9 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ReduxProvider from "@/redux/ReduxProvider";
-import { Toaster } from "react-hot-toast";
-import SocketProvider from "@/components/SocketProvider";
 import AppLayout from "@/components/shared/AppLayout";
+import ClientProviders from "@/components/ClientProviders";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,17 +22,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <ReduxProvider>
-          <SocketProvider/>
-          <Toaster />
-          <AppLayout>
-            {children}
-          </AppLayout>
-          
-        </ReduxProvider>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <ClientProviders>
+          <AppLayout>{children}</AppLayout>
+        </ClientProviders>
       </body>
     </html>
   );
