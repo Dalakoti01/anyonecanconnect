@@ -150,7 +150,7 @@ const ApplicationEditPage = () => {
         <div className="flex flex-col gap-2">
           <h1 className="font-bold">Your Proposal</h1>
           <p className="text-sm text-slate-600">
-            Write a personalized message explaining why you're the best fit
+            Write a personalized message explaining why you&apos;re the best fit
             for this project.
           </p>
         </div>
