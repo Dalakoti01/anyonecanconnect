@@ -6,6 +6,10 @@ import validator from "validator";
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/userModels";
 
+export const runtime = "nodejs";
+
+
+
 export async function POST(request) {
   await dbConnect();
 
@@ -14,14 +18,15 @@ export async function POST(request) {
     let { identifier, password, role } = body;
 
     if (!role) role = "freelancer";
+
     if (!identifier || !password) {
       return NextResponse.json(
         { message: "Email/Username or password is missing", success: false },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    // ✅ NEW: Determine whether identifier is an email or username
+    // Determine whether identifier is email or username
     const searchQuery = validator.isEmail(identifier)
       ? { email: identifier }
       : { username: identifier };
@@ -30,7 +35,7 @@ export async function POST(request) {
     if (!existingUser) {
       return NextResponse.json(
         { message: "Incorrect Email or Password", success: false },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -40,31 +45,60 @@ export async function POST(request) {
           message: "Please verify your email before logging in.",
           success: false,
         },
-        { status: 403 },
+        { status: 403 }
       );
     }
 
     const isPasswordCorrect = await bcrypt.compare(
       password,
-      existingUser.password,
+      existingUser.password
     );
+
     if (!isPasswordCorrect) {
       return NextResponse.json(
         { message: "Incorrect Email or Password", success: false },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    // JWT payload
+    /* ===========================
+       ⭐ CALCULATE OVERALL RATING
+    ============================ */
+    let overallRating = "Not Given";
+
+    if (
+      Array.isArray(existingUser.yourRating) &&
+      existingUser.yourRating.length > 0
+    ) {
+      const total = existingUser.yourRating.reduce(
+        (sum, r) => sum + (r.rating || 0),
+        0
+      );
+      const avg = total / existingUser.yourRating.length;
+      overallRating = avg.toFixed(1); // string, e.g. "4.3"
+    }
+
+    // Persist latest rating on login
+    if (existingUser.overallRating !== overallRating) {
+      existingUser.overallRating = overallRating;
+      await existingUser.save();
+    }
+
+    /* ===========================
+       JWT TOKEN
+    ============================ */
     const tokenData = {
       userId: existingUser._id,
+      role: existingUser.role,
     };
 
-    // Token expires in 1 hour
     const token = jwt.sign(tokenData, process.env.SECRET_KEY, {
       expiresIn: "1h",
     });
 
+    /* ===========================
+       USER RESPONSE OBJECT
+    ============================ */
     const user = {
       _id: existingUser._id,
       fullName: existingUser.fullName,
@@ -86,6 +120,7 @@ export async function POST(request) {
       subscribed: existingUser?.subscribed,
       rank: existingUser?.rank,
       yourRating: existingUser?.yourRating,
+      overallRating: overallRating, // ✅ ADDED
       proposalsAccepted: existingUser?.proposalsAccepted,
       connectedFreelancers: existingUser?.connectedFreelancers,
       verified: existingUser?.verified,
@@ -94,13 +129,13 @@ export async function POST(request) {
       profileCompletion: existingUser?.profileCompletion,
     };
 
-    // Set token cookie with 1 hour expiry
-    const cookieStore = await cookies(); // ⬅️ only this needs `await`
+    // Set auth cookie
+    const cookieStore = await cookies();
     cookieStore.set("token", token, {
       httpOnly: true,
-      sameSite: "lax", // 🔑 THIS IS THE FIX
+      sameSite: "lax",
       maxAge: 60 * 60,
-      path: "/", // good practice
+      path: "/",
     });
 
     return NextResponse.json(
@@ -110,7 +145,7 @@ export async function POST(request) {
         success: true,
         token,
       },
-      { status: 200 },
+      { status: 200 }
     );
   } catch (error) {
     console.log("Login error:", error);
@@ -119,7 +154,7 @@ export async function POST(request) {
         message: "An error occurred in the login logic",
         success: false,
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

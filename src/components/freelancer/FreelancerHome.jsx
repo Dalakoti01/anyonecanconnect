@@ -123,7 +123,7 @@ const FreelancerHome = () => {
       <div className="w-full flex justify-center mt-10">
         <div className="flex w-full max-w-7xl justify-between flex-col sm:flex-row gap-2 sm:gap-0">
           <h1 className="font-bold text-xl md:text-2xl">Recommended for You</h1>
-          <p onClick={() => router.push("/find-jobs")} className="text-sm text-blue-500 cursor-pointer">
+          <p onClick={() => router.push("/freelancer/find-jobs")} className="text-sm text-blue-500 cursor-pointer">
             Browse All Jobs
           </p>
         </div>
@@ -169,7 +169,7 @@ const FreelancerHome = () => {
                   </Avatar>
                   <h1 className="font-bold text-lg md:text-xl">{job?.owner?.fullName}</h1>
                 </div>
-                <Button onClick={() => router.push("/find-jobs")} variant="outline" className="bg-blue-700 text-white">
+                <Button onClick={() => router.push("/freelancer/find-jobs")} variant="outline" className="bg-blue-700 text-white">
                   Apply Now
                 </Button>
               </div>
@@ -183,7 +183,7 @@ const FreelancerHome = () => {
         <div className="max-w-7xl w-full bg-white shadow-xl rounded-lg p-4 md:p-5 flex flex-col gap-5 md:gap-7">
           <div className="flex flex-col sm:flex-row justify-between gap-2">
             <h1 className="font-bold text-xl md:text-2xl">Browse By Skills</h1>
-            <p onClick={() => router.push("/find-jobs")} className="text-blue-500 cursor-pointer">
+            <p onClick={() => router.push("/freelancer/find-jobs")} className="text-blue-500 cursor-pointer">
               View All Skills
             </p>
           </div>
@@ -211,7 +211,7 @@ const FreelancerHome = () => {
         <div className="max-w-7xl w-full bg-white rounded-lg shadow-xl p-4 md:p-5 flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row justify-between gap-2">
             <p className="font-bold text-lg md:text-xl">Latest Activity</p>
-            <p onClick={() => router.push("/notifications")} className="text-sm text-blue-600 cursor-pointer">
+            <p onClick={() => router.push("/user/notifications")} className="text-sm text-blue-600 cursor-pointer">
               View All Activity
             </p>
           </div>

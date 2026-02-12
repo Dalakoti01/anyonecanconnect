@@ -7,7 +7,7 @@ export async function GET(req) {
   try {
     await dbConnect();
 
-    const userId = await getUserIdFromRequest(req); // extract from token or session
+    const userId = await getUserIdFromRequest(req);
     if (!userId) {
       return NextResponse.json(
         { message: "Unauthorized", success: false },
@@ -15,19 +15,14 @@ export async function GET(req) {
       );
     }
 
-    const { searchParams } = new URL(req.url);
-    const verified = searchParams.get("verified");
-
+    // ✅ Updated filter logic
     const filter = {
       _id: { $ne: userId },
       role: "freelancer",
+      verified: true,
+      isBlocked: false,
+      freelancerApplicable : true,
     };
-
-    if (verified === "true") {
-      filter.verifiedFreelancer = true;
-    } else if (verified === "false") {
-      filter.verifiedFreelancer = false;
-    }
 
     const suggestedUsers = await User.find(filter).select("-password");
 

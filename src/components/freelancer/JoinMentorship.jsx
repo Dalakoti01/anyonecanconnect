@@ -12,7 +12,6 @@ import {
 import { Checkbox } from "../ui/checkbox";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
-import { Label } from "../ui/label";
 import { CircleDollarSign, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import axios from "axios";
@@ -35,6 +34,8 @@ const JoinMentorship = () => {
     reason: "",
     freeSession: "",
   });
+
+  /* ------------------ CHECKBOX COMPONENTS ------------------ */
 
   const ExpertiseCheckbox = ({ label, value }) => {
     const isChecked = input.areaOfExpertise.includes(value);
@@ -64,7 +65,7 @@ const JoinMentorship = () => {
         />
         <label
           htmlFor={value}
-          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          className="text-sm font-medium leading-none cursor-pointer"
         >
           {label}
         </label>
@@ -74,6 +75,7 @@ const JoinMentorship = () => {
 
   const MentoringCheckbox = ({ label, value }) => {
     const isChecked = input.mentoringType.includes(value);
+
     const handleChange = (checked) => {
       if (checked) {
         setInput((prev) => ({
@@ -83,7 +85,9 @@ const JoinMentorship = () => {
       } else {
         setInput((prev) => ({
           ...prev,
-          mentoringType: prev.mentoringType.filter((item) => item !== value),
+          mentoringType: prev.mentoringType.filter(
+            (item) => item !== value
+          ),
         }));
       }
     };
@@ -97,7 +101,7 @@ const JoinMentorship = () => {
         />
         <label
           htmlFor={value}
-          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          className="text-sm font-medium leading-none cursor-pointer"
         >
           {label}
         </label>
@@ -105,38 +109,82 @@ const JoinMentorship = () => {
     );
   };
 
+  /* ------------------ VALIDATION HELPERS ------------------ */
+
+  const isValidEmail = (email) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  const isValidLinkedIn = (url) =>
+    /^https?:\/\/(www\.)?linkedin\.com\/.*$/i.test(url);
+
+  const validateForm = () => {
+    if (!input.fullName.trim()) return toast.error("Full name is required");
+    if (!input.email.trim()) return toast.error("Email is required");
+    if (!isValidEmail(input.email))
+      return toast.error("Please enter a valid email address");
+
+    if (!input.currentProfession.trim())
+      return toast.error("Current profession is required");
+
+    if (!input.experience)
+      return toast.error("Please select years of experience");
+
+    if (input.areaOfExpertise.length === 0)
+      return toast.error("Select at least one area of expertise");
+
+    if (!input.professionalBio.trim())
+      return toast.error("Professional bio is required");
+
+    if (!input.linkedin.trim())
+      return toast.error("LinkedIn profile URL is required");
+
+    if (!isValidLinkedIn(input.linkedin))
+      return toast.error("Please provide a valid LinkedIn URL");
+
+    if (!input.availability)
+      return toast.error("Please select weekly availability");
+
+    if (input.mentoringType.length === 0)
+      return toast.error("Select at least one mentoring type");
+
+    if (!input.reason.trim())
+      return toast.error("Please explain why you want to become a mentor");
+
+    if (input.freeSession === "")
+      return toast.error("Please select free session preference");
+
+    return true;
+  };
+
+  /* ------------------ SUBMIT HANDLER ------------------ */
+
   const submitHandler = async () => {
+    if (validateForm() !== true) return;
+
     try {
       setLoading(true);
-      const body = {
-        fullName: input.fullName,
-        email: input.email,
-        currentProfession: input.currentProfession,
-        experience: input.experience,
-        areaOfExpertise: input.areaOfExpertise,
-        professionalBio: input.professionalBio,
-        linkedin: input.linkedin,
-        availability: input.availability,
-        mentoringType: input.mentoringType,
-        reason: input.reason,
-        freeSession: input.freeSession,
-      };
-      console.log("Data that is sent ", body);
 
-      const res = await axios.post(`/api/user/applyAsMentor`, body, {
-        withCredentials: true,
-      });
+      const res = await axios.post(
+        "/api/user/applyAsMentor",
+        input,
+        { withCredentials: true }
+      );
+
       if (res.data.success) {
         toast.success(res.data.message);
         router.push("/freelancer/mentorship");
       }
     } catch (error) {
-      console.log(error);
-      toast.error(error.response.data.message);
-    } finally{
+      const message =
+        error?.response?.data?.message ||
+        "Something went wrong. Please try again.";
+      toast.error(message);
+    } finally {
       setLoading(false);
     }
   };
+
+  /* ------------------ UI ------------------ */
 
   return (
     <div className="w-full h-full">
@@ -165,6 +213,7 @@ const JoinMentorship = () => {
                   }
                 />
               </div>
+
               <div className="flex flex-col gap-2">
                 <p>Email Address</p>
                 <Input
@@ -180,10 +229,14 @@ const JoinMentorship = () => {
                 <Input
                   value={input.currentProfession}
                   onChange={(e) =>
-                    setInput({ ...input, currentProfession: e.target.value })
+                    setInput({
+                      ...input,
+                      currentProfession: e.target.value,
+                    })
                   }
                 />
               </div>
+
               <div className="flex flex-col gap-2">
                 <p>Years Of Experience</p>
                 <Select
@@ -208,41 +261,27 @@ const JoinMentorship = () => {
             <div className="flex flex-col gap-2 mt-5">
               <p>Area Of Expertise (Select All That Applies)</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <ExpertiseCheckbox
-                  label="Software Development"
-                  value="Software Development"
-                />
+                <ExpertiseCheckbox label="Software Development" value="Software Development" />
                 <ExpertiseCheckbox label="UX/UI Design" value="UX/UI Design" />
-                <ExpertiseCheckbox
-                  label="Product Management"
-                  value="Product Management"
-                />
+                <ExpertiseCheckbox label="Product Management" value="Product Management" />
                 <ExpertiseCheckbox label="Data Science" value="Data Science" />
                 <ExpertiseCheckbox label="Marketing" value="Marketing" />
-                <ExpertiseCheckbox
-                  label="Business Strategy"
-                  value="Business Strategy"
-                />
+                <ExpertiseCheckbox label="Business Strategy" value="Business Strategy" />
                 <ExpertiseCheckbox label="Leadership" value="Leadership" />
-                <ExpertiseCheckbox
-                  label="Career Development"
-                  value="Career Development"
-                />
-                <ExpertiseCheckbox
-                  label="Entrepreneurship"
-                  value="Entrepreneurship"
-                />
+                <ExpertiseCheckbox label="Career Development" value="Career Development" />
+                <ExpertiseCheckbox label="Entrepreneurship" value="Entrepreneurship" />
               </div>
             </div>
 
             <div className="flex flex-col mt-3 gap-2">
               <p>Professional Bio</p>
               <Textarea
-                name="professionalBio"
-                placeholder="Enter your professional bio"
                 value={input.professionalBio}
                 onChange={(e) =>
-                  setInput({ ...input, professionalBio: e.target.value })
+                  setInput({
+                    ...input,
+                    professionalBio: e.target.value,
+                  })
                 }
               />
             </div>
@@ -258,7 +297,7 @@ const JoinMentorship = () => {
             </div>
 
             <div className="flex flex-col mt-3 gap-2">
-              <p>Hours Availabilty Per Week</p>
+              <p>Hours Availability Per Week</p>
               <Select
                 value={input.availability}
                 onValueChange={(value) =>
@@ -278,24 +317,12 @@ const JoinMentorship = () => {
             </div>
 
             <div className="flex flex-col gap-4 mt-5">
-              <p>What Type Of Mentoring are you interested In ?</p>
+              <p>What Type Of Mentoring are you interested In?</p>
               <div className="flex flex-wrap gap-3">
-                <MentoringCheckbox
-                  label="One-On-One-Session"
-                  value="One-On-One-Session"
-                />
-                <MentoringCheckbox
-                  label="Group Sessions"
-                  value="Group Sessions"
-                />
-                <MentoringCheckbox
-                  label="Project Based Mentoring"
-                  value="Project Based Mentoring"
-                />
-                <MentoringCheckbox
-                  label="Career Guidance"
-                  value="Career Guidance"
-                />
+                <MentoringCheckbox label="One-On-One-Session" value="One-On-One-Session" />
+                <MentoringCheckbox label="Group Sessions" value="Group Sessions" />
+                <MentoringCheckbox label="Project Based Mentoring" value="Project Based Mentoring" />
+                <MentoringCheckbox label="Career Guidance" value="Career Guidance" />
               </div>
             </div>
 
@@ -303,7 +330,9 @@ const JoinMentorship = () => {
               <p>Why Do You Want To Become A Mentor</p>
               <Textarea
                 value={input.reason}
-                onChange={(e) => setInput({ ...input, reason: e.target.value })}
+                onChange={(e) =>
+                  setInput({ ...input, reason: e.target.value })
+                }
               />
             </div>
 
@@ -311,13 +340,17 @@ const JoinMentorship = () => {
               <p>Are you willing to offer a free introductory session?*</p>
               <div className="flex flex-wrap gap-3">
                 <Button
-                  onClick={() => setInput({ ...input, freeSession: true })}
+                  onClick={() =>
+                    setInput({ ...input, freeSession: true })
+                  }
                   variant={input.freeSession === true ? "default" : "outline"}
                 >
                   Yes (15-30 minutes)
                 </Button>
                 <Button
-                  onClick={() => setInput({ ...input, freeSession: false })}
+                  onClick={() =>
+                    setInput({ ...input, freeSession: false })
+                  }
                   variant={input.freeSession === false ? "default" : "outline"}
                 >
                   No (Only Paid)
@@ -327,15 +360,14 @@ const JoinMentorship = () => {
 
             <div className="flex justify-center">
               {loading ? (
-                <Button className="mt-10 bg-blue-700 text-white hover:bg-blue-800 hover:text-white w-full sm:w-2/3">
-                  Submitting ...{" "}
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Button className="mt-10 bg-blue-700 text-white w-full sm:w-2/3">
+                  Submitting...
+                  <Loader2 className="ml-2 h-4 w-4 animate-spin" />
                 </Button>
               ) : (
                 <Button
                   onClick={submitHandler}
-                  className="mt-10 bg-blue-700 text-white hover:bg-blue-800 hover:text-white w-full sm:w-2/3"
-                  variant="outline"
+                  className="mt-10 bg-blue-700 text-white w-full sm:w-2/3"
                 >
                   Submit Application
                 </Button>

@@ -21,7 +21,7 @@ export async function POST(req, { params }) {
       );
     }
 
-    const jobId = params.id;
+    const jobId = await params.id;
     const job = await Job.findById(jobId);
 
     if (!job) {

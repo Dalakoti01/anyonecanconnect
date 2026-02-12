@@ -41,41 +41,53 @@ const SignUp = () => {
   };
 
   const submitHandler = async (e) => {
-    e.preventDefault();
-    const formData = new FormData();
-    formData.append("fullName", input.fullName);
-    formData.append("email", input.email);
-    formData.append("password", input.password);
-    formData.append("username", input.username);
-    formData.append("role", input.role);
+  e.preventDefault();
 
-    try {
-      setLoading(true)
-      const res = await axios.post(`/api/user/signup`, formData, {
-        headers: { "Content-Type": "application/json" },
-        withCredentials: true,
-      });
-      console.log("api call made");
-      
+  // 🔒 Trimmed values
+  const fullName = input.fullName.trim();
+  const email = input.email.trim();
+  const password = input.password.trim();
+  const username = input.username.trim();
+  const role = input.role.trim();
 
-      if (res.data.success) {
-        console.log("api call is a success");
-        
-        toast.success(
-          "Account created successfully! Please verify your email."
-        );
-        router.push(`/verify-user?email=${encodeURIComponent(input.email)}`);
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Something went wrong");
-    } finally {
-      setLoading(false);
+  // ⛔ Absolute guard – API will NOT be called
+  if (!fullName || !email || !password || !username || !role) {
+    toast.error("All fields are required");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("fullName", fullName);
+  formData.append("email", email);
+  formData.append("password", password);
+  formData.append("username", username);
+  formData.append("role", role);
+
+  try {
+    setLoading(true);
+
+    const res = await axios.post(`/api/user/signup`, formData, {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+    });
+
+    if (res.data.success) {
+      toast.success(
+        "Account created successfully! Please verify your email."
+      );
+      router.push(`/verify-user?email=${encodeURIComponent(email)}`);
     }
-  };
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Something went wrong");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
-    <div className="flex justify-center items-center w-screen h-full py-5 bg-slate-300">
-      <div className="flex px-12 shadow-xl rounded-xl py-12 flex-col gap-14 max-w-5xl w-[350px] border-2 bg-white">
+    <div className="flex justify-center items-center w-screen h-screen py-5 bg-slate-300">
+      <div className="flex px-12 shadow-xl w-full rounded-xl py-12 flex-col gap-14 max-w-lg border-2 bg-white">
         <form onSubmit={submitHandler}>
           <h1 className="font-bold text-xl mb-5 text-black">Account SignUp</h1>
           <div className="flex flex-col text-black gap-5">

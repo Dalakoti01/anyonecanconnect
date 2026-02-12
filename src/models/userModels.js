@@ -75,7 +75,6 @@ const userSchema = new Schema(
     },
     experience: { type: Number, default: 0 },
     hasPassword: { type: Boolean, default: false },
-    verifiedFreelancer: { type: Boolean, default: false },
     profile: {
       bio: { type: String },
       profilePhoto: { type: String, default: "" },
@@ -88,6 +87,7 @@ const userSchema = new Schema(
       enum: ["Inactive", "Pending", "Accepted", "Rejected"],
       default: "Inactive",
     },
+    isBlocked : { type: Boolean, default: false },
     projectCompleted: { type: Number, default: 0 },
     skillProfile: {
       category: { type: String },
@@ -111,6 +111,7 @@ const userSchema = new Schema(
     activeJobs: [{ type: Schema.Types.ObjectId, ref: "Job", default: 0 }],
     connectedClient: [{ type: Schema.Types.ObjectId, ref: "User" }],
     subscribed: { type: Boolean, default: false },
+    subscriptionEnds: { type: Date, default: null },
     money: { type: Number, default: 0 },
     profileCompletion: { type: Number, default: 25, max: 100 },
     yourRating: [
@@ -121,6 +122,12 @@ const userSchema = new Schema(
         feedback: { type: String },
       },
     ],
+    overallRating : {
+      type : String,
+      default : "Not Given"
+    },
+    freeJobsGiven: { type: Number, default: 0 },
+    freelancerApplicable : { type: Boolean, default: true },
   },
   { timestamps: true }
 );

@@ -6,10 +6,8 @@ import Message from "@/models/messageSchema";
 import Notification from "@/models/notificationSchema";
 import User from "@/models/userModels";
 import { NextResponse } from "next/server";
-// import { getRecieverSocketId, io } from "@/lib/socket"; // Adjust if needed
 
-export const runtime = "nodejs"; // So we can use params synchronously
-
+export const runtime = "nodejs";
 
 export async function POST(req, { params }) {
   try {
@@ -17,7 +15,7 @@ export async function POST(req, { params }) {
 
     const userId = await getUserIdFromRequest(req);
     const user = await User.findById(userId);
-    const otherUser = params.id;
+    const otherUserId = params.id;
 
     if (!user) {
       return NextResponse.json(
@@ -44,6 +42,46 @@ export async function POST(req, { params }) {
       );
     }
 
+    // 🔍 Identify freelancer correctly
+    let freelancerId;
+    if (user.role === "client") {
+      freelancerId = otherUserId;
+    } else {
+      freelancerId = userId;
+    }
+
+    const freelancer = await User.findById(freelancerId);
+
+    if (!freelancer) {
+      return NextResponse.json(
+        { message: "Freelancer not found", success: false },
+        { status: 404 }
+      );
+    }
+
+    // 🔐 FREELANCER FREE JOB LIMIT CHECK
+    if (!freelancer.freelancerApplicable) {
+      return NextResponse.json(
+        {
+          message:
+            "Free job limit exceeded. Freelancer is no longer eligible for free jobs.",
+          success: false,
+        },
+        { status: 403 }
+      );
+    }
+
+    // ➕ Increment freeJobsGiven
+    freelancer.freeJobsGiven += 1;
+
+    // ❌ Disable eligibility after 2 free jobs
+    if (freelancer.freeJobsGiven >= 2) {
+      freelancer.freelancerApplicable = false;
+    }
+
+    await freelancer.save();
+
+    // ⏱ Deadline calculation
     const deadline = new Date(
       Date.now() + parseInt(duration) * 7 * 24 * 60 * 60 * 1000
     );
@@ -65,33 +103,30 @@ export async function POST(req, { params }) {
       );
     }
 
-    // Assign job owner/freelancer based on role
+    // 👤 Assign roles
     if (user.role === "client") {
       job.owner = userId;
-      job.freelancerAccepted = otherUser;
+      job.freelancerAccepted = otherUserId;
     } else {
+      job.owner = otherUserId;
       job.freelancerAccepted = userId;
-      job.owner = otherUser;
     }
-
-    const notification = await Notification.create({
-      sendersDetail: userId,
-      recieversDetail: otherUser,
-      category: "Proposals",
-      message: `${user.fullName} sent you a job proposal`,
-    });
-
-    // const recieverSocketId = getRecieverSocketId(otherUser);
-    // if (recieverSocketId) {
-    //   io.to(recieverSocketId).emit("notification", notification);
-    // }
 
     job.status = "specific";
     await job.save();
 
+    // 🔔 Notification
+    await Notification.create({
+      sendersDetail: userId,
+      recieversDetail: otherUserId,
+      category: "Proposals",
+      message: `${user.fullName} sent you a job proposal`,
+    });
+
+    // 💬 Message
     const message = await Message.create({
       sendersId: userId,
-      recieversId: otherUser,
+      recieversId: otherUserId,
       message: "Project Brief Added",
       projectBrief: [job._id],
     });
@@ -100,13 +135,14 @@ export async function POST(req, { params }) {
       "projectBrief"
     );
 
+    // 🧵 Conversation
     let conversation = await Conversation.findOne({
-      participants: { $all: [userId, otherUser] },
+      participants: { $all: [userId, otherUserId] },
     });
 
     if (!conversation) {
       conversation = await Conversation.create({
-        participants: [userId, otherUser],
+        participants: [userId, otherUserId],
         messages: [message._id],
       });
     } else {
@@ -124,7 +160,7 @@ export async function POST(req, { params }) {
       { status: 201 }
     );
   } catch (error) {
-    console.error(error);
+    console.error("❌ Error in proposeJob route:", error);
     return NextResponse.json(
       { message: "Internal Server Error", success: false },
       { status: 500 }

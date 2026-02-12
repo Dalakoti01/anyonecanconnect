@@ -28,6 +28,7 @@ export default function SubmitApplication() {
   const router = useRouter();
   const dispatch = useDispatch();
   const { selectedJob } = useSelector((state) => state.job);
+
   const [option, setOptions] = useState(false);
   const [savedLink, setSavedLink] = useState("");
   const [loading, setLoading] = useState(false);
@@ -51,21 +52,73 @@ export default function SubmitApplication() {
     try {
       localStorage.setItem(Proposal_Draft_Key, JSON.stringify(input));
       toast.success("Job Proposal saved as a draft");
-    } catch (error) {
+    } catch {
       toast.error("Could not save draft");
     }
   };
 
   const handleSaveLink = () => {
-    if (input.portfolio.trim() !== "") setSavedLink(input.portfolio.trim());
+    if (!input.portfolio.trim()) {
+      toast.error("Portfolio link is empty");
+      return;
+    }
+    setSavedLink(input.portfolio.trim());
+  };
+
+  // ✅ FRONTEND VALIDATION
+  const validateForm = () => {
+    if (!input.coverLetter.trim()) {
+      toast.error("Cover letter is required");
+      return false;
+    }
+
+    if (input.coverLetter.trim().length < 20) {
+      toast.error("Cover letter must be at least 20 characters");
+      return false;
+    }
+
+    if (!input.yourApproach.trim()) {
+      toast.error("Your approach is required");
+      return false;
+    }
+
+    if (input.yourApproach.trim().length < 20) {
+      toast.error("Your approach must be at least 20 characters");
+      return false;
+    }
+
+    if (!input.estimatedTimeLine) {
+      toast.error("Estimated timeline is required");
+      return false;
+    }
+
+    if (!input.yourBid) {
+      toast.error("Your bid is required");
+      return false;
+    }
+
+    const bidValue = Number(input.yourBid);
+    if (isNaN(bidValue) || bidValue <= 0) {
+      toast.error("Your bid must be a valid positive number");
+      return false;
+    }
+
+    return true;
   };
 
   const submitHandler = async () => {
+    // ❌ STOP HERE — NO BACKEND HIT
+    if (!validateForm()) return;
+
     try {
       setLoading(true);
-      const res = await axios.post(`/api/application/applyJobs/${id}`, input, {
-        withCredentials: true,
-      });
+
+      const res = await axios.post(
+        `/api/application/applyJobs/${id}`,
+        input,
+        { withCredentials: true }
+      );
+
       if (res.data.success) {
         localStorage.removeItem(Proposal_Draft_Key);
         dispatch(updateSingleJob(res.data.job));
@@ -124,7 +177,9 @@ export default function SubmitApplication() {
         <label>Cover Letter</label>
         <Textarea
           value={input.coverLetter}
-          onChange={(e) => setInput({ ...input, coverLetter: e.target.value })}
+          onChange={(e) =>
+            setInput({ ...input, coverLetter: e.target.value })
+          }
           placeholder="Why you're a good fit..."
         />
       </div>
@@ -134,7 +189,9 @@ export default function SubmitApplication() {
         <label>Your Approach</label>
         <Textarea
           value={input.yourApproach}
-          onChange={(e) => setInput({ ...input, yourApproach: e.target.value })}
+          onChange={(e) =>
+            setInput({ ...input, yourApproach: e.target.value })
+          }
           placeholder="How will you execute this project..."
         />
       </div>
@@ -177,7 +234,9 @@ export default function SubmitApplication() {
             <Input
               className="pl-8"
               value={input.yourBid}
-              onChange={(e) => setInput({ ...input, yourBid: e.target.value })}
+              onChange={(e) =>
+                setInput({ ...input, yourBid: e.target.value })
+              }
             />
           </div>
         </div>
@@ -189,7 +248,9 @@ export default function SubmitApplication() {
         <Input
           placeholder="Portfolio link"
           value={input.portfolio}
-          onChange={(e) => setInput({ ...input, portfolio: e.target.value })}
+          onChange={(e) =>
+            setInput({ ...input, portfolio: e.target.value })
+          }
         />
         <Button onClick={handleSaveLink} className="w-fit">
           Save Link
@@ -220,7 +281,10 @@ export default function SubmitApplication() {
             <Textarea
               value={input.questionsForClient}
               onChange={(e) =>
-                setInput({ ...input, questionsForClient: e.target.value })
+                setInput({
+                  ...input,
+                  questionsForClient: e.target.value,
+                })
               }
             />
           </div>
@@ -233,7 +297,10 @@ export default function SubmitApplication() {
                   <Badge
                     key={term}
                     onClick={() =>
-                      setInput({ ...input, paymentDeliveryTerms: term })
+                      setInput({
+                        ...input,
+                        paymentDeliveryTerms: term,
+                      })
                     }
                     className={`cursor-pointer px-3 py-2 text-sm ${
                       input.paymentDeliveryTerms === term
@@ -255,18 +322,19 @@ export default function SubmitApplication() {
           Save Draft
         </Button>
 
-        {loading ? (
-          <Button className="bg-blue-700 text-white hover:bg-blue-800">
-            Submiting ... <Loader2 className="animate-spin h-4 w-4" />{" "}
-          </Button>
-        ) : (
-          <Button
-            onClick={submitHandler}
-            className="bg-blue-700 text-white hover:bg-blue-800"
-          >
-            Submit Application
-          </Button>
-        )}
+        <Button
+          onClick={submitHandler}
+          disabled={loading}
+          className="bg-blue-700 text-white hover:bg-blue-800"
+        >
+          {loading ? (
+            <>
+              Submitting <Loader2 className="animate-spin h-4 w-4 ml-2" />
+            </>
+          ) : (
+            "Submit Application"
+          )}
+        </Button>
       </div>
     </div>
   );

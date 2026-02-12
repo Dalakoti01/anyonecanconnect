@@ -41,6 +41,7 @@ export async function GET(req) {
       .populate("owner")
       .populate("application");
 
+
     if (jobs.length === 0) {
       return NextResponse.json(
         {

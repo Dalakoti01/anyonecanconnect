@@ -4,7 +4,7 @@ import Application from "@/models/applicationModel";
 import User from "@/models/userModels";
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs"; // Required for Mongoose and cookies()
+export const runtime = "nodejs";
 
 export async function GET(req) {
   try {
@@ -20,7 +20,9 @@ export async function GET(req) {
       );
     }
 
-    const applications = await Application.find({ "applicant.user": userId })
+    const applications = await Application.find({
+      "applicant.user": userId,
+    })
       .sort({ createdAt: -1 })
       .populate({
         path: "job",
@@ -30,10 +32,15 @@ export async function GET(req) {
         },
       });
 
-    if (!applications) {
+    // ✅ FIX: If no applications, return empty array with success true
+    if (!applications || applications.length === 0) {
       return NextResponse.json(
-        { message: "No such Application", success: false },
-        { status: 404 }
+        {
+          message: "No applications found",
+          success: true,
+          applications: [],
+        },
+        { status: 200 }
       );
     }
 
@@ -45,6 +52,7 @@ export async function GET(req) {
       },
       { status: 200 }
     );
+
   } catch (error) {
     console.error(error);
     return NextResponse.json(

@@ -67,117 +67,120 @@ const MessageInside = ({ selectedUser }) => {
                 <div
                   className={`p-2 rounded-lg break-words max-w-[70%] ${
                     msg?.sendersId === user?._id
-                      ? "bg-blue-500 text-black"
+                      ? "bg-blue-500 text-white"
                       : "bg-gray-200 text-black"
                   }`}
                 >
                   {/* Message text */}
                   <p>{msg?.message}</p>
 
-                  {/* Project Brief Card */}
-                  {msg?.projectBrief?.length > 0 &&
-                    msg.projectBrief.map((brief) => (
-                      <div
-                        key={brief._id}
-                        className="mt-3 p-4 bg-white rounded-xl shadow-md border border-gray-300"
-                      >
-                        <h3 className="font-semibold text-xl mb-2">
-                          {brief.title}
-                        </h3>
-                        <p className="text-gray-700 mb-2">
-                          {brief.description}
-                        </p>
+                 {/* Project Brief Card */}
+{msg?.projectBrief?.length > 0 &&
+  msg.projectBrief.map((brief) => (
+    <div
+      key={brief._id}
+      className="mt-4 p-4 bg-slate-50 rounded-xl shadow-sm border border-slate-300"
+    >
+      <h3 className="font-semibold text-xl mb-2 text-slate-900">
+        {brief.title}
+      </h3>
 
-                        <div className="text-sm text-gray-600 mb-4">
-                          <p className="flex">
-                            <span className="font-semibold">Salary:</span>{" "}
-                            <IndianRupee size={"20px"} />
-                            {brief?.salary}
-                          </p>
-                          <p>
-                            <span className="font-semibold">Duration:</span>{" "}
-                            {brief?.applicationDeadline.split("T")[0]}
-                          </p>
-                          <p>
-                            <span className="font-semibold">Budget Type:</span>{" "}
-                            {brief?.budgetType}
-                          </p>
-                          <p>
-                            <span className="font-semibold">Deliverables:</span>{" "}
-                            {brief?.delivarables}
-                          </p>
-                        </div>
+      <p className="text-slate-700 mb-3">
+        {brief.description}
+      </p>
 
-                        <div className="flex gap-3">
-                          {msg?.sendersId === user?._id ? (
-                            <>
-                              <Button
-                                onClick={() => {
-                                  setUpdateBrief(true);
-                                  setProposalId(brief?._id);
-                                  console.log(brief);
+      <div className="text-sm text-slate-600 mb-4 space-y-1">
+        <p className="flex items-center gap-1">
+          <span className="font-semibold text-slate-700">Salary:</span>
+          <IndianRupee size={16} />
+          {brief?.salary}
+        </p>
 
-                                  dispatch(setSelectedProjectBrief(brief));
-                                }}
-                                variant="outline"
-                                disabled={isAnyBriefStatusNotSpecific}
-                              >
-                                Edit Proposal
-                              </Button>
-                              <Button
-                                variant="destructive"
-                                disabled={isAnyBriefStatusNotSpecific}
-                                onClick={() => {
-                                  setDeclineProposal(true);
-                                  setMessageId(msg._id);
-                                }}
-                              >
-                                Delete
-                              </Button>
-                            </>
-                          ) : (
-                            <>
-                              {user?._id === brief?.owner ? (
-                                <Button
-                                  className="bg-green-500 hover:bg-green-600 text-white"
-                                  disabled={isAnyBriefStatusNotSpecific}
-                                  onClick={() => {
-                                    setAcceptProposal(true);
-                                    setProposalId(brief?._id);
-                                    dispatch(setSelectedProjectBrief(brief));
-                                  }}
-                                >
-                                  Accept and Pay Advance
-                                </Button>
-                              ) : (
-                                <Button
-                                  className="bg-green-500 hover:bg-green-600 text-white"
-                                  disabled={isAnyBriefStatusNotSpecific}
-                                  variant="outline"
-                                  onClick={() => {
-                                    setAcceptBreif(true);
-                                    dispatch(setSelectedProjectBrief(brief));
-                                  }}
-                                >
-                                  Accept Deal
-                                </Button>
-                              )}
+        <p>
+          <span className="font-semibold text-slate-700">Duration:</span>{" "}
+          {brief?.applicationDeadline.split("T")[0]}
+        </p>
 
-                              <Button
-                                className="bg-red-500 hover:bg-red-600 text-white"
-                                disabled={isAnyBriefStatusNotSpecific}
-                                onClick={() => {
-                                  setDeclineProposal(true);
-                                  setMessageId(msg._id);
-                                }}
-                              >
-                                Decline
-                              </Button>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+        <p>
+          <span className="font-semibold text-slate-700">Budget Type:</span>{" "}
+          {brief?.budgetType}
+        </p>
+
+        <p>
+          <span className="font-semibold text-slate-700">Deliverables:</span>{" "}
+          {brief?.delivarables}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        {msg?.sendersId === user?._id ? (
+          <>
+            <Button
+              onClick={() => {
+                setUpdateBrief(true);
+                setProposalId(brief?._id);
+                dispatch(setSelectedProjectBrief(brief));
+              }}
+              disabled={isAnyBriefStatusNotSpecific}
+              className="bg-white border border-slate-400 text-slate-800 hover:bg-slate-100 cursor-pointer"
+            >
+              Edit Proposal
+            </Button>
+
+            <Button
+              disabled={isAnyBriefStatusNotSpecific}
+              onClick={() => {
+                setDeclineProposal(true);
+                setMessageId(msg._id);
+              }}
+              className="bg-red-500 hover:bg-red-600 text-white cursor-pointer"
+            >
+              Delete
+            </Button>
+          </>
+        ) : (
+          <>
+            {user?._id === brief?.owner ? (
+              <Button
+                disabled={isAnyBriefStatusNotSpecific}
+                onClick={() => {
+                  setAcceptProposal(true);
+                  setProposalId(brief?._id);
+                  dispatch(setSelectedProjectBrief(brief));
+                }}
+                className="bg-green-600 hover:bg-green-700 text-white cursor-pointer"
+              >
+                Accept and Pay Advance
+              </Button>
+            ) : (
+              <Button
+                disabled={isAnyBriefStatusNotSpecific}
+                onClick={() => {
+                  setAcceptBreif(true);
+                  dispatch(setSelectedProjectBrief(brief));
+                }}
+                className="bg-green-600 hover:bg-green-700 text-white cursor-pointer"
+              >
+                Accept Deal
+              </Button>
+            )}
+
+            <Button
+              disabled={isAnyBriefStatusNotSpecific}
+              onClick={() => {
+                setDeclineProposal(true);
+                setMessageId(msg._id);
+              }}
+              className="bg-red-500 hover:bg-red-600 text-white cursor-pointer"
+            >
+              Decline
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  ))}
+
                 </div>
               </div>
             );

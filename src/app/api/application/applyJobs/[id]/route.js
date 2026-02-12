@@ -6,7 +6,6 @@ import Application from "@/models/applicationModel";
 import Notification from "@/models/notificationSchema";
 import { getUserIdFromRequest } from "@/lib/getUserIdFromRequest";
 import Rank from "@/models/rankSchema";
-// import { getRecieverSocketId, io } from "@/lib/socket";
 
 export const runtime = "nodejs"; // So we can use params synchronously
 
@@ -23,7 +22,7 @@ export async function POST(req, { params }) {
       );
     }
 
-    const jobId = params.id;
+    const jobId = await params.id;
     const body = await req.json();
 
     const {

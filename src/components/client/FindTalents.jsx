@@ -153,10 +153,7 @@ const FindTalent = () => {
         <div className="w-full flex justify-center">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 max-w-5xl w-full">
             {filteredFreelancers.map((freelancer) => {
-              let freelancerRating;
-              freelancer?.yourRating?.map((rating) => {
-                freelancerRating += rating.rating;
-              })
+              
               return(<div className="bg-white rounded-lg flex flex-col gap-3 p-4 shadow-md">
                 {/* Profile Info */}
                 <div className="flex gap-3 border-b-2 border-gray-200 pb-3">
@@ -177,8 +174,8 @@ const FindTalent = () => {
 
                 {/* Rating */}
                 <div className="flex gap-2 mt-2">
-                  <RatingStars className="mt-1" rating={freelancerRating} />
-                  <p className="text-slate-600">(Manually Given For Now)</p>
+                  <RatingStars className="mt-1" rating={freelancer?.overallRating || "Not Rated"} />
+                  <p className="text-slate-600">{freelancer?.overallRating || "Not Rated"}</p>
                 </div>
 
                 {/* Skills Badges */}
@@ -211,13 +208,14 @@ const FindTalent = () => {
                   
                  
                   <Button
-                    className="bg-blue-700  text-white hover:bg-blue-800 hover:text-white"
+                  variant = "outline"
+                    className="bg-blue-700 cursor-pointer  text-white hover:bg-blue-800 hover:text-white"
                     onClick={() => {
                       console.log("Selected freelancer:", freelancer);
                       dispatch(setSelectedUser(freelancer));
 
                       dispatch(setUserContacts([...userContacts, freelancer]));
-                      router.push("/message");
+                      router.push("/user/message");
                     }}
                   >
                     Connect

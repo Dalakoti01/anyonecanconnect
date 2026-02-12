@@ -10,7 +10,7 @@ const useGetAllHiringAssistant = () => {
     useEffect(() => {
         const fetchAllHiringAssistant = async() => {
             try {
-                const res = await axios.get(`/api/user/getHiringAssistants`,{withCredentials : true})
+                const res = await axios.get(`/api/client/getHiringAssistants`,{withCredentials : true})
                 if(res.data.success){
                     dispatch(setHiringAssistants(res.data.hiringAssistants))
                 }

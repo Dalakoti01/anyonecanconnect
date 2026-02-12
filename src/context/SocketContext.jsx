@@ -22,13 +22,29 @@ export const SocketProvider = ({ children }) => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (!user?._id || socketRef.current) return;
+    /**
+     * 🔒 SOCKET FEATURE FLAG
+     * - Disabled on Vercel free
+     * - Enabled later when socket server exists
+     */
+    if (
+      process.env.NEXT_PUBLIC_ENABLE_SOCKET !== "true" ||
+      !user?._id ||
+      socketRef.current
+    ) {
+      return;
+    }
 
-    console.log("🔌 Connecting socket on 5001 for:", user._id);
+    console.log(
+      "🔌 Connecting socket for user:",
+      user._id,
+      "→",
+      process.env.NEXT_PUBLIC_SOCKET_URL
+    );
 
-    socketRef.current = io("http://localhost:5001", {
+    socketRef.current = io(process.env.NEXT_PUBLIC_SOCKET_URL, {
       query: { userId: user._id },
-      transports: ["websocket"],
+      transports: ["websocket"], // no polling
       upgrade: false,
     });
 
@@ -57,7 +73,7 @@ export const SocketProvider = ({ children }) => {
     });
 
     socket.on("connect_error", (err) => {
-      console.error("❌ Socket error:", err.message);
+      console.error("❌ Socket connection error:", err.message);
     });
 
     return () => {
@@ -75,9 +91,9 @@ export const SocketProvider = ({ children }) => {
 };
 
 export const useSocket = () => {
-  const ctx = useContext(SocketContext);
-  if (!ctx) {
+  const context = useContext(SocketContext);
+  if (!context) {
     throw new Error("useSocket must be used inside SocketProvider");
   }
-  return ctx;
+  return context;
 };

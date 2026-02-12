@@ -11,45 +11,49 @@ export async function POST(req) {
 
   try {
     const userId = await getUserIdFromRequest(req);
-
     const user = await User.findById(userId);
+
     if (!user) {
       return NextResponse.json(
-        { message: "No Such User Found", success: false },
+        { message: "No such user found", success: false },
         { status: 404 }
       );
     }
 
-    const {
-      fullName,
-      email,
-      currentProfession,
-      experience,
-      areaOfExpertise,
-      professionalBio,
-      linkedin,
-      availability,
-      mentoringType,
-      reason,
-      freeSession,
-    } = await req.json();
+    const body = await req.json();
 
-    if (
-      !fullName ||
-      !email ||
-      !currentProfession ||
-      !experience ||
-      !areaOfExpertise ||
-      !professionalBio ||
-      !linkedin ||
-      !availability ||
-      !mentoringType ||
-      !reason ||
-      freeSession === undefined // explicitly check for undefined (since false is a valid value)
-    ) {
+    const requiredFields = [
+      "fullName",
+      "email",
+      "currentProfession",
+      "experience",
+      "areaOfExpertise",
+      "professionalBio",
+      "linkedin",
+      "availability",
+      "mentoringType",
+      "reason",
+    ];
+
+    for (const field of requiredFields) {
+      if (
+        !body[field] ||
+        (Array.isArray(body[field]) && body[field].length === 0)
+      ) {
+        return NextResponse.json(
+          {
+            message: `Missing or invalid field: ${field}`,
+            success: false,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (body.freeSession === undefined) {
       return NextResponse.json(
         {
-          message: "Something is missing. Please fill all the fields properly.",
+          message: "Free session preference is required",
           success: false,
         },
         { status: 400 }
@@ -58,28 +62,8 @@ export async function POST(req) {
 
     const mentorship = await Mentorship.create({
       userId,
-      fullName,
-      email,
-      currentProfession,
-      experience,
-      areaOfExpertise,
-      professionalBio,
-      linkedin,
-      availability,
-      mentoringType,
-      reason,
-      freeSession,
+      ...body,
     });
-
-    if (!mentorship) {
-      return NextResponse.json(
-        {
-          message: "Form cannot be submitted due to some issue",
-          success: false,
-        },
-        { status: 400 }
-      );
-    }
 
     return NextResponse.json(
       {
@@ -90,7 +74,23 @@ export async function POST(req) {
       { status: 201 }
     );
   } catch (error) {
+    /* -------- HANDLE MONGOOSE VALIDATION ERRORS -------- */
+    if (error.name === "ValidationError") {
+      const firstError =
+        Object.values(error.errors)?.[0]?.message ||
+        "Validation failed";
+
+      return NextResponse.json(
+        {
+          message: firstError,
+          success: false,
+        },
+        { status: 400 }
+      );
+    }
+
     console.error("Error in applyAsMentor:", error);
+
     return NextResponse.json(
       { message: "Internal Server Error", success: false },
       { status: 500 }

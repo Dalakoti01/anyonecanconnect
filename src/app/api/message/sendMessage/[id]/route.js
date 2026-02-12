@@ -55,15 +55,26 @@ export async function POST(req, { params }) {
     /* -----------------------------------------
        🔥 TELL SOCKET SERVER TO EMIT (HTTP)
     ------------------------------------------*/
-    await fetch("http://localhost:5001/emit-message", {
+    // after creating newMessage and notification
+
+if (process.env.ENABLE_SOCKET === "true") {
+  try {
+    await fetch(`${process.env.SOCKET_SERVER_URL}/emit-message`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({
         receiverId,
         message: newMessage,
         notification,
       }),
     });
+  } catch (err) {
+    console.error("Socket emit failed:", err.message);
+  }
+}
+
 
     return NextResponse.json({
       success: true,

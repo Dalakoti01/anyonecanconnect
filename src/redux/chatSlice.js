@@ -6,7 +6,7 @@ const chatSlice = createSlice({
         onlineUsers : [],
         messages : [],
         selectedMessage : null,
-        unreadMessage : {}
+        unreadMessage : {},
     },
     reducers : {
         setOnlineUsers : (state,action) => {
@@ -29,7 +29,8 @@ const chatSlice = createSlice({
         clearUnreadMessage : (state,action) => {
             const senderId = action.payload
             state.unreadMessage[senderId] = 0
-        }
+        },
+        
     }
 })
 

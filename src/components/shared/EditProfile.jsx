@@ -11,8 +11,7 @@ import UpdatePhotoDialog from "./Dialog/UpdatePhotoDialog";
 import UpdateProfileDialog from "./Dialog/DialogProfileDialog";
 import UpdateResumeDialog from "./Dialog/DialogResumeDialog";
 import UpdateProfileBio from "./Dialog/UpdateProfileBio";
-import UpdateGooglePassword from "./Dialog/UpdateGooglePassword";
-import UpdateChangePassword from "./Dialog/UpdateChangePassword";
+
 import DialogUpdateSkill from "./Dialog/DialogUpdateSkill";
 import DialogUpdateUspSkill from "./Dialog/DialogUpdateUspSkill";
 
@@ -24,8 +23,8 @@ const EditProfile = () => {
   const [openPhoto, setOpenPhoto] = useState(false);
   const [openProfile, setOpenProfile] = useState(false);
   const [openBio, setOpenBio] = useState(false);
-  const [googlePassword, setGooglePassword] = useState(false);
-  const [resetPassword, setResetPassword] = useState(false);
+
+  
   const { user } = useSelector((store) => store.auth);
 
   const calculateProgress = () => {
@@ -250,66 +249,7 @@ const EditProfile = () => {
           ""
         )}
 
-        <div className="border-2 rounded-xl mx-3 my-2">
-          <div className="p-5">
-            <h1 className="font-bold text-lg mb-3">Password</h1>
-            {user?.isGoogleUser ? (
-              !user?.hasPassword ? (
-                <div className="flex items-center justify-between">
-                  <p className="text-gray-600">
-                    You are logged in with Google. Set a password for additional
-                    login options:
-                  </p>
-                  <Button
-                    className="bg-slate-200 border border-gray-400 rounded-lg hover:bg-gray-300 ml-auto"
-                    variant="outline"
-                    onClick={() => setGooglePassword(true)}
-                  >
-                    Set Password
-                  </Button>
-                  <UpdateGooglePassword
-                    googlePassword={googlePassword}
-                    setGooglePassword={setGooglePassword}
-                  />
-                </div>
-              ) : (
-                <div className="flex items-center justify-between">
-                  <p className="text-gray-600">
-                    You can change your password here:
-                  </p>
-                  <Button
-                    className="bg-slate-200 border border-gray-400 rounded-lg hover:bg-gray-300 ml-auto"
-                    variant="outline"
-                    onClick={() => setResetPassword(true)}
-                  >
-                    Change Password
-                  </Button>
-                  <UpdateChangePassword
-                    resetPassword={resetPassword}
-                    setResetPassword={setResetPassword}
-                  />
-                </div>
-              )
-            ) : (
-              <div className="flex items-center justify-between">
-                <p className="text-gray-600">
-                  You can change your password here:
-                </p>
-                <Button
-                  className="bg-slate-200 border border-gray-400 rounded-lg hover:bg-gray-300 ml-auto"
-                  variant="outline"
-                  onClick={() => setResetPassword(true)}
-                >
-                  Change Password
-                </Button>
-                <UpdateChangePassword
-                  resetPassword={resetPassword}
-                  setResetPassword={setResetPassword}
-                />
-              </div>
-            )}
-          </div>
-        </div>
+      
       </div>
 
       <div className="w-full lg:w-1/5 h-[70vh] py-8 bg-slate-50 border-2 rounded-3xl shadow-lg px-8 flex flex-col items-center gap-6">

@@ -1,25 +1,31 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+import "dotenv/config"; // 👈 THIS IS THE KEY LINE
+
 
 const connection = {};
 
+
 async function dbConnect() {
-  // Check if we have a connection to the database or if it's currently connecting
+  // reuse existing connection (important for Next.js hot reload)
   if (connection.isConnected) {
-    console.log('Already connected to the database');
+    console.log("Already connected to the database");
     return;
   }
 
   try {
-    // Attempt to connect to the database
-    const db = await mongoose.connect(process.env.MONGO_URI || '', {});
+    if (!process.env.MONGO_URI) {
+      throw new Error("MONGO_URI is not defined in environment variables");
+    }
+
+    console.log("Connecting to the database...", process.env.MONGO_URI);
+
+    const db = await mongoose.connect(process.env.MONGO_URI);
 
     connection.isConnected = db.connections[0].readyState;
 
-    console.log('Database connected successfully');
+    console.log("Database connected successfully");
   } catch (error) {
-    console.error('Database connection failed:', error);
-
-    // Graceful exit in case of a connection error
+    console.error("Database connection failed:", error.message);
     process.exit(1);
   }
 }

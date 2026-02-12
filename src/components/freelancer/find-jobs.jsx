@@ -68,68 +68,84 @@ const FindJobs = () => {
   };
 
   const applyHandleFilter = () => {
-    const filtered = allJobs?.filter((job) => {
-      const matchedCategory =
-        selectedCategory === "any" ? true : job?.category === selectedCategory;
+  const term = searchFromQuery?.toLowerCase() || "";
 
-      const matchedKeyword = selectedKeyword
-        ? job?.skills?.some((skill) =>
-            skill.toLowerCase().includes(selectedKeyword.toLowerCase())
-          )
-        : true;
+  const filtered = allJobs?.filter((job) => {
+    const matchedSearch =
+      !term ||
+      job?.title?.toLowerCase().includes(term) ||
+      job?.category?.toLowerCase().includes(term);
 
-      const matchedBudget =
-        selectedBudget === "any"
-          ? true
-          : (() => {
-              const salary = job?.salary || 0;
-              if (selectedBudget === "under100") return salary < 100;
-              if (selectedBudget === "100to500")
-                return salary >= 100 && salary <= 500;
-              if (selectedBudget === "500to1000")
-                return salary > 500 && salary <= 1000;
-              if (selectedBudget === "1000to2000")
-                return salary > 1000 && salary <= 2000;
-              if (selectedBudget === "over2000") return salary > 2000;
-              return true;
-            })();
+    const matchedCategory =
+      selectedCategory === "any" ? true : job?.category === selectedCategory;
 
-      const matchedDuration =
-        selectedDuration === "any"
-          ? true
-          : job?.duration === selectedDuration;
+    const matchedKeyword = selectedKeyword
+      ? job?.skills?.some((skill) =>
+          skill.toLowerCase().includes(selectedKeyword.toLowerCase())
+        )
+      : true;
 
-      return (
-        matchedCategory && matchedKeyword && matchedBudget && matchedDuration
-      );
-    });
+    const matchedBudget =
+      selectedBudget === "any"
+        ? true
+        : (() => {
+            const salary = job?.salary || 0;
+            if (selectedBudget === "under100") return salary < 100;
+            if (selectedBudget === "100to500") return salary >= 100 && salary <= 500;
+            if (selectedBudget === "500to1000") return salary > 500 && salary <= 1000;
+            if (selectedBudget === "1000to2000") return salary > 1000 && salary <= 2000;
+            if (selectedBudget === "over2000") return salary > 2000;
+            return true;
+          })();
 
-    setFilteredJobs(filtered);
-  };
+    const matchedDuration =
+      selectedDuration === "any"
+        ? true
+        : job?.duration === selectedDuration;
+
+    return (
+      matchedSearch &&
+      matchedCategory &&
+      matchedKeyword &&
+      matchedBudget &&
+      matchedDuration
+    );
+  });
+
+  setFilteredJobs(filtered);
+};
+
+
+
+//  useEffect(() => {
+//   if (!searchFromQuery) {
+//     setFilteredJobs(allJobs);
+//     return;
+//   }
+
+//   const term = searchFromQuery.toLowerCase();
+
+//   const filtered = allJobs?.filter((job) => {
+//     const title = job?.title?.toLowerCase() || "";
+//     const category = job?.category?.toLowerCase() || "";
+
+//     return title.includes(term) || category.includes(term);
+//   });
+
+//   setFilteredJobs(filtered);
+// }, [searchFromQuery, allJobs]);
+
 
   useEffect(() => {
-    if (searchFromQuery) {
-      const term = searchFromQuery.toLowerCase();
-      const filtered = allJobs?.filter((job) => {
-        const cat = job?.category?.toLowerCase() || "";
-        const skills = job?.skills?.map((s) => s.toLowerCase()) || [];
-        const title = job?.title?.toLowerCase() || "";
-
-        return (
-          cat.includes(term) ||
-          skills.some((skill) => skill.includes(term)) ||
-          title.includes(term)
-        );
-      });
-      setFilteredJobs(filtered);
-    } else {
-      setFilteredJobs(allJobs);
-    }
-  }, [searchFromQuery, allJobs]);
-
-  useEffect(() => {
-    applyHandleFilter();
-  }, [allJobs]);
+  applyHandleFilter();
+}, [
+  allJobs,
+  searchFromQuery,
+  selectedCategory,
+  selectedKeyword,
+  selectedBudget,
+  selectedDuration,
+]);
 
   return (
     <div className="w-full min-h-screen pt-5 pb-5 bg-[#fcfcfc]">

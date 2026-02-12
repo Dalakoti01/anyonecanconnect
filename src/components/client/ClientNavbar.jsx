@@ -13,7 +13,7 @@ import LogoutButton from "../shared/LogoutButton";
 const ClientNavbar = () => {
   const { user } = useSelector((store) => store.auth);
   const { unreadNotifications } = useSelector(
-    (store) => store.realTimeNotification
+    (store) => store.realTimeNotification,
   );
   const pathname = usePathname();
   const router = useRouter();
@@ -33,7 +33,7 @@ const ClientNavbar = () => {
     e.preventDefault();
     if (searchTalent.trim()) {
       router.push(
-        `/find-talent?search=${encodeURIComponent(searchTalent.trim())}`
+        `/find-talent?search=${encodeURIComponent(searchTalent.trim())}`,
       );
       setMobileSearchOpen(false);
     }
@@ -43,7 +43,7 @@ const ClientNavbar = () => {
     <div className="w-full shadow-xl pb-3 overflow-x-hidden">
       <div className="bg-white w-full flex justify-between items-center px-4 py-3">
         {/* Left Side */}
-      <div className="flex items-center gap-4 lg:gap-20 xl:gap-40">
+        <div className="flex items-center gap-4 lg:gap-20 xl:gap-40">
           {/* Brand */}
           <h1 className="text-lg font-bold whitespace-nowrap">
             AnyoneCanConnect
@@ -81,9 +81,7 @@ const ClientNavbar = () => {
                 <Link className="block px-4 py-2" href="/client/find-talent">
                   Top Freelancer
                 </Link>
-                <Link className="block px-4 py-2" href="/client/aiFreelancer">
-                  AI Freelancer
-                </Link>
+
                 <Link
                   className="block px-4 py-2"
                   href="/client/verifiedFreelancer"
@@ -202,13 +200,13 @@ const ClientNavbar = () => {
                 </span>
               )}
               <Bell
-                onClick={() => router.push("/notifications")}
+                onClick={() => router.push("/user/notifications")}
                 className="cursor-pointer text-gray-700"
               />
             </div>
 
             <Mail
-              onClick={() => router.push("/message")}
+              onClick={() => router.push("/user/message")}
               className="cursor-pointer text-gray-700"
             />
           </div>
@@ -235,12 +233,12 @@ const ClientNavbar = () => {
                       </span>
                     )}
                     <Bell
-                      onClick={() => router.push("/notifications")}
+                      onClick={() => router.push("/user/notifications")}
                       className="cursor-pointer text-gray-700"
                     />
                   </div>
                   <Mail
-                    onClick={() => router.push("/message")}
+                    onClick={() => router.push("/user/message")}
                     className="cursor-pointer text-gray-700"
                   />
                 </div>
@@ -268,10 +266,19 @@ const ClientNavbar = () => {
               <div className="grid gap-4">
                 <h1>{user?.fullName || "Client User"}</h1>
                 <Button
-                  onClick={() => router.push("/editProfile")}
+                  className="cursor-pointer"
+                  onClick={() => router.push("/user/editProfile")}
                   variant="outline"
                 >
                   View Profile
+                </Button>
+
+                <Button
+                  className="cursor-pointer"
+                  onClick={() => router.push("/user/change-password")}
+                  variant="outline"
+                >
+                  Change Password
                 </Button>
                 <LogoutButton />
               </div>

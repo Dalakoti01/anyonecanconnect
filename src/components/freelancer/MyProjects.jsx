@@ -193,7 +193,7 @@ const MyProjects = () => {
                   </h1>
                 </div>
 
-                <div className="flex justify-center items-center gap-12 mt-3">
+                <div className="flex  justify-center items-center gap-5 mt-3">
                     {application?.job?.status === "progress" && (
                       <Button
                         onClick={() => {
@@ -270,7 +270,7 @@ const MyProjects = () => {
                       <Button
                         onClick={() => {
                           dispatch(setSelectedJob(application));
-                          router.push("/rateClient");
+                          router.push(`/freelancer/rateClient/${application?.job?._id}`);
                         }}
                         className="bg-green-200 text-green-800"
                         variant="outline"

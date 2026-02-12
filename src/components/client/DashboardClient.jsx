@@ -275,7 +275,7 @@ const DashboardClient = () => {
                   </div>
                 </div>
                 <Button
-                  onClick={() => router.push("/editProfile")}
+                  onClick={() => router.push("/user/editProfile")}
                   variant="outline"
                   className="bg-white border-blue-500 w-full text-lg px-5 text-blue-500"
                 >
@@ -353,7 +353,7 @@ const DashboardClient = () => {
                         onClick={() => {
                           dispatch(setUserContacts([...userContacts, freelancers]));
                           dispatch(setSelectedUser(freelancers));
-                          router.push("/message");
+                          router.push("/user/message");
                         }}
                         className="text-blue-500 bg-transparent border border-blue-500 hover:bg-blue-50 px-4 py-2 text-sm whitespace-nowrap self-end sm:self-center"
                         variant="outline"

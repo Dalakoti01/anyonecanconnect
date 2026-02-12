@@ -10,9 +10,9 @@ const useGetAllFreelancersProposals = () => {
   useEffect(() => {
     const fetchAllProposals = async () => {
         try {
-            const res =  await axios.get(`/api/job/viewJobProposal`,{withCredentials:true})
+            const res =  await axios.get(`/api/job/viewClientProposal`,{withCredentials:true})
             if(res.data.success){
-                dispatch(setAllProposals(res.data.applications))
+                dispatch(setAllProposals(res.data.jobs || []))
             }
         } catch (error) {
             console.log(error);

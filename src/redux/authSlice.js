@@ -10,7 +10,8 @@ const authSlice = createSlice({
     selectedUser : null,
     userContacts : [],
     messagingClients : [],
-    hiringAssistants : []
+    hiringAssistants : [],
+    activeSubscription : {}
   },
   reducers: {
     setUser :(state, action) =>{
@@ -45,10 +46,13 @@ const authSlice = createSlice({
     },
     setHiringAssistants : (state,action) => {
       state.hiringAssistants = action.payload
+    },
+    setActiveSubscription : (state,action) => {
+      state.activeSubscription = action.payload
     }
 
   },
 });
 
-export const { setUser,setLoading,setSuggestedFreelancers,setVerifiedFreelancer,setSelectedUser,setUserContacts,clearUserContacts,removeUserContact,setMessagingClients,removeMessagingClients,setHiringAssistants } = authSlice.actions;
+export const { setUser,setLoading,setSuggestedFreelancers,setVerifiedFreelancer,setSelectedUser,setUserContacts,clearUserContacts,removeUserContact,setMessagingClients,removeMessagingClients,setHiringAssistants,setActiveSubscription } = authSlice.actions;
 export default authSlice.reducer;

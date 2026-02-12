@@ -26,20 +26,24 @@ const FreelancerNavbar = () => {
       ? "text-blue-600 font-medium pb-2 border-b-4 border-blue-600"
       : "text-black hover:text-blue-600";
 
-  const handleJobSearch = (e) => {
-    e.preventDefault();
-    if (searchJob.trim()) {
-      router.push(`/find-jobs?search=${encodeURIComponent(searchJob.trim())}`);
-      setMobileSearchOpen(false);
-    }
-  };
+ const handleJobSearch = (e) => {
+  e.preventDefault();
+
+  if (!searchJob.trim()) return;
+
+  router.push(
+    `/freelancer/find-jobs?search=${encodeURIComponent(searchJob.trim())}`
+  );
+
+  setMobileSearchOpen(false);
+};
 
   return (
     <div className="w-full shadow-xl pb-3">
       <div className="bg-white w-full flex justify-between items-center px-4 py-3">
         {/* Left - Brand & Menu */}
         <div className="flex items-center gap-4 lg:gap-20">
-          <h1 className="text-lg font-bold whitespace-nowrap">AnyoneCanConnect</h1>
+          <h1 onClick={() => router.push('/freelancer/freelancersHome')} className="text-lg cursor-pointer font-bold whitespace-nowrap">AnyoneCanConnect</h1>
 
           {/* Desktop Nav (laptop and up) */}
           <div className="hidden lg:flex gap-6 text-sm">
@@ -129,14 +133,14 @@ const FreelancerNavbar = () => {
 
           {/* Icons for md+ (tablet/desktop) */}
           <div className="hidden md:flex items-center gap-4">
-            <Mail onClick={() => router.push("/message")} className="cursor-pointer text-gray-700" />
+            <Mail onClick={() => router.push("/user/message")} className="cursor-pointer text-gray-700" />
             <div className="relative">
               {unreadNotifications?.length > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-full">
                   {unreadNotifications.length}
                 </span>
               )}
-              <Bell onClick={() => router.push("/notifications")} className="cursor-pointer text-gray-700" />
+              <Bell onClick={() => router.push("/user/notifications")} className="cursor-pointer text-gray-700" />
             </div>
           </div>
 
@@ -148,14 +152,14 @@ const FreelancerNavbar = () => {
               </PopoverTrigger>
               <PopoverContent className="w-40 flex flex-col gap-3">
                 <div className="flex items-center justify-center gap-5">
-                  <Mail onClick={() => router.push("/message")} className="cursor-pointer text-gray-700" />
+                  <Mail onClick={() => router.push("/user/message")} className="cursor-pointer text-gray-700" />
                   <div className="relative">
                     {unreadNotifications?.length > 0 && (
                       <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-full">
                         {unreadNotifications.length}
                       </span>
                     )}
-                    <Bell onClick={() => router.push("/notifications")} className="cursor-pointer text-gray-700" />
+                    <Bell onClick={() => router.push("/user/notifications")} className="cursor-pointer text-gray-700" />
                   </div>
                 </div>
               </PopoverContent>
@@ -175,8 +179,16 @@ const FreelancerNavbar = () => {
             <PopoverContent className="w-60">
               <div className="grid gap-4">
                 <h1>{user?.fullName || "Freelancer User"}</h1>
-                <Button onClick={() => router.push("/editProfile")} variant="outline">
+                <Button className="cursor-pointer" onClick={() => router.push("/user/editProfile")} variant="outline">
                   View Profile
+                </Button>
+
+                 <Button className="cursor-pointer" onClick={() => router.push("/freelancer/pricing-page")} variant="outline">
+                  Subscription Plan
+                </Button>
+
+                 <Button className="cursor-pointer" onClick={() => router.push("/user/change-password")} variant="outline">
+                  Change Password
                 </Button>
                 <LogoutButton />
               </div>

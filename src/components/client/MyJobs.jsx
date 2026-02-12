@@ -330,7 +330,7 @@ const statusFromQuery = searchParams.get("status") || "";
                                   setUserContacts(...userContacts, applicant)
                                 );
 
-                                router.push("/message");
+                                router.push("/user/message");
                               }}
                               variant="outline"
                             >
@@ -396,7 +396,7 @@ const statusFromQuery = searchParams.get("status") || "";
                                 : [...userContacts, applicant]; // just push as object if it's not
 
                               dispatch(setUserContacts(newContacts));
-                              router.push("/message");
+                              router.push("/user/message");
                             }}
                             variant="outline"
                           >
@@ -422,7 +422,7 @@ const statusFromQuery = searchParams.get("status") || "";
                                 : [...userContacts, applicant]; // just push as object if it's not
 
                               dispatch(setUserContacts(newContacts));
-                              router.push("/message");
+                              router.push("/user/message");
                             }}
                             variant="outline"
                           >
@@ -490,7 +490,7 @@ const statusFromQuery = searchParams.get("status") || "";
                           >
                             Submit
                           </Button>
-                          <Button variant="outline" className="ml-2">
+                          <Button  variant="outline" className="ml-2">
                             Message
                           </Button>
                         </TableCell>

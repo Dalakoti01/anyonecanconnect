@@ -33,45 +33,77 @@ const UpdateProjectBrief = ({ open, setOpen, selectedJob }) => {
   });
 
   const submitProjectBrief = async () => {
-    try {
-      setLoading(true);
-      console.log(input);
+  // ---------- VALIDATION START ----------
+  if (!input.title.trim()) {
+    toast.error("Project title is missing");
+    return;
+  }
 
-      const body = {
-        title: input.title,
-        description: input.description,
-        delivarables: input.delivarables,
-        salary: input.salary,
-        budgetType: input.budgetType,
-        duration: input.duration,
-      };
-      const res = await axios.post(
-        `/api/job/updateProposedJob/${selectedJob}`,
-        body,
-        { withCredentials: true }
+  if (!input.description.trim()) {
+    toast.error("Project description is missing");
+    return;
+  }
+
+  if (!input.delivarables.trim()) {
+    toast.error("Deliverables are missing");
+    return;
+  }
+
+  if (!input.duration) {
+    toast.error("Timeline is missing");
+    return;
+  }
+
+  if (!input.salary) {
+    toast.error("Budget is missing");
+    return;
+  }
+
+  if (!input.budgetType) {
+    toast.error("Budget type is missing");
+    return;
+  }
+  // ---------- VALIDATION END ----------
+
+  try {
+    setLoading(true);
+
+    const body = {
+      title: input.title,
+      description: input.description,
+      delivarables: input.delivarables,
+      salary: input.salary,
+      budgetType: input.budgetType,
+      duration: input.duration,
+    };
+
+    const res = await axios.post(
+      `/api/job/updateProposedJob/${selectedJob}`,
+      body,
+      { withCredentials: true }
+    );
+
+    if (res.data.success) {
+      toast.success(res.data.message);
+
+      const updatedMessages = messages.filter(
+        (msg) =>
+          msg.projectBrief &&
+          msg.projectBrief.length > 0 &&
+          msg.projectBrief[0]._id !==
+            res.data.populatedMessage.projectBrief[0]._id
       );
-      if (res.data.success) {
-        toast.success(res.data.message);
-        const updatedMessages = messages.filter(
-          (msg) =>
-            msg.projectBrief &&
-            msg.projectBrief.length > 0 &&
-            msg.projectBrief[0]._id !== res.data.populatedMessage.projectBrief[0]._id
-        );
-        
-        console.log(updatedMessages);
-        
-        // Then add the updated populatedMessage
-        dispatch(setMessages([...updatedMessages, res.data.populatedMessage]));
-        setOpen(false);
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.response.data.message);
-    } finally {
-      setLoading(false);
+
+      dispatch(setMessages([...updatedMessages, res.data.populatedMessage]));
+      setOpen(false);
     }
-  };
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Something went wrong");
+  } finally {
+    setLoading(false);
+  }
+};
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[80vh] overflow-y-auto">
@@ -173,7 +205,7 @@ const UpdateProjectBrief = ({ open, setOpen, selectedJob }) => {
                 ) : (
                   <Button
                     onClick={submitProjectBrief}
-                    className="bg-blue-700 text-white hover:bg-blue-800 hover:text-white"
+                    className="bg-blue-700 cursor-pointer text-white hover:bg-blue-800 hover:text-white"
                     variant="outline"
                   >
                     Submit Brief

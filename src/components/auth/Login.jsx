@@ -29,32 +29,57 @@ const Login = () => {
     setInput({ ...input, [e.target.name]: e.target.value })
   }
 
-  const submitHandler = async (e) => {
-    e.preventDefault()
-    try {
-      console.log("input data",input);
-      
-      setLoading(true)
-      const res = await axios.post(`/api/user/login`, input, {
-        headers: { 'Content-Type': 'application/json' },
-        withCredentials: true,
-      })
+const submitHandler = async (e) => {
+  e.preventDefault()
 
-      if (res.data.success) {
-        dispatch(setUser(res.data.user))
-        toast.success(res.data.message)
-        const role = res.data.user?.role
-        if (role === 'freelancer') router.push('/freelancer/freelancersHome')
-        else if (role === 'client') router.push('/client/dashboard')
-        else if (role === 'admin') router.push('/adminPanel')
-        else router.push('/')
-      }
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Login failed')
-    } finally {
-      setLoading(false)
-    }
+  const email = input.identifier.trim()
+  const password = input.password.trim()
+
+  // ⛔ Absolute guard – API will NEVER be called
+  if (!email || !password) {
+    toast.error('Email and password are required')
+    return
   }
+
+  try {
+    setLoading(true)
+
+    const res = await axios.post('/api/user/login', {
+      identifier: email,
+      password,
+    }, {
+      headers: { 'Content-Type': 'application/json' },
+      withCredentials: true,
+    })
+
+   if (res.data.success) {
+  dispatch(setUser(res.data.user))
+  toast.success(res.data.message)
+
+  const role = res.data.user?.role
+
+  if (role === 'freelancer') {
+    router.replace('/freelancer/freelancersHome')
+  } else if (role === 'client') {
+    router.replace('/client/dashboard')
+  } else if (role === 'admin') {
+    router.replace('/adminPanel')
+  } else {
+    router.replace('/')
+  }
+
+  // 🔥 THIS IS THE KEY LINE
+  router.refresh()
+}
+
+  } catch (err) {
+    toast.error(err?.response?.data?.message || 'Login failed')
+  } finally {
+    setLoading(false)
+  }
+}
+
+
 
   return (
     <div className="flex justify-center items-center w-screen h-screen bg-slate-300">

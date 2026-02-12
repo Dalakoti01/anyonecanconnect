@@ -9,40 +9,39 @@ import { usePathname } from 'next/navigation';
 import ClientNavbar from '../client/ClientNavbar';
 import FreelancerNavbar from '../freelancer/FreelancerNavbar';
 import SessionRedirectWrapper from '../SessionsRedirectWrapper';
-import { useEffect } from 'react';
 
-export default function AppLayout({ children }) {
+export default function AppLayout({ children, isAuthenticated }) {
   const { user } = useSelector((state) => state.auth);
-  const pathName = usePathname()
-   const noFooterRoutes = ['/login','/signup','/forget-password']
-   const hideFooter = noFooterRoutes.includes(pathName)
+  const pathname = usePathname();
 
-   useEffect(() => {
-  if (user?.role === "freelancer" && pathName.startsWith("/client")) {
-    router.push("/unauthorized");
-  }
-  if (user?.role === "client" && pathName.startsWith("/freelancer")) {
-    router.push("/unauthorized");
-  }
-}, [pathName, user]);
-
+  const noFooterRoutes = ['/login', '/signup', '/forget-password'];
+  const hideFooter = noFooterRoutes.includes(pathname);
 
   return (
     <SessionProvider>
       <SessionRedirectWrapper>
+        <>
+          {/* ✅ NAVBAR — TOKEN decides IF, REDUX decides WHICH */}
+          {isAuthenticated && user?.role === "freelancer" && (
+            <FreelancerNavbar />
+          )}
 
-    <>
-    {user && user.role === "freelancer" ?<FreelancerNavbar/> : user?.role==="client"? <ClientNavbar/> : null}
-      <main>{children}</main>
- {!hideFooter && (
-        !user
-          ? <GuestFooter />
-          : user?.role === 'freelancer'
-            ? <FreelancersFooter />
-            : <ClientFooter />
-      )}    </>
-            </SessionRedirectWrapper>
+          {isAuthenticated && user?.role === "client" && (
+            <ClientNavbar />
+          )}
 
-      </SessionProvider>
+          <main>{children}</main>
+
+          {/* ✅ FOOTER */}
+          {!hideFooter && (
+            !isAuthenticated
+              ? <GuestFooter />
+              : user?.role === 'freelancer'
+                ? <FreelancersFooter />
+                : <ClientFooter />
+          )}
+        </>
+      </SessionRedirectWrapper>
+    </SessionProvider>
   );
 }

@@ -11,7 +11,7 @@ export default function ClientProviders({ children }) {
       <SocketProvider>
         <Toaster />
         {children}
-      </SocketProvider>
+        </SocketProvider>
     </ReduxProvider>
   );
 }
