@@ -43,6 +43,12 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+@theme {
+  --color-primary: #0066CC;
+  --color-secondary: #00C851;
+}
+
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

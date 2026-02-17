@@ -22,7 +22,7 @@ import useGetAllHiringAssistant from "@/hooks/useGetAllHiringAssistant";
 
 const HireSelectionAssistant = () => {
   useGetAllHiringAssistant()
-  const {hiringAssistants} = useSelector(store => store.auth)
+  const {hiringAssistants} = useSelector((store) => store.auth)
 
   const boys = [1, 2, 3, 4];
   const skills = [1, 2, 3, 4];

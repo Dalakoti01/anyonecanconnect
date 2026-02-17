@@ -8,8 +8,6 @@ import User from "@/models/userModels";
 
 export const runtime = "nodejs";
 
-
-
 export async function POST(request) {
   await dbConnect();
 
@@ -17,14 +15,17 @@ export async function POST(request) {
     const body = await request.json();
     let { identifier, password, role } = body;
 
+    console.log(identifier,password,role)
+
     if (!role) role = "freelancer";
 
     if (!identifier || !password) {
       return NextResponse.json(
         { message: "Email/Username or password is missing", success: false },
-        { status: 400 }
+        { status: 400 },
       );
     }
+
 
     // Determine whether identifier is email or username
     const searchQuery = validator.isEmail(identifier)
@@ -35,7 +36,14 @@ export async function POST(request) {
     if (!existingUser) {
       return NextResponse.json(
         { message: "Incorrect Email or Password", success: false },
-        { status: 400 }
+        { status: 400 },
+      );
+    }
+
+    if (existingUser.role !== role) {
+      return NextResponse.json(
+        { message: "Unauthorized access for this role", success: false },
+        { status: 403 },
       );
     }
 
@@ -45,19 +53,19 @@ export async function POST(request) {
           message: "Please verify your email before logging in.",
           success: false,
         },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
     const isPasswordCorrect = await bcrypt.compare(
       password,
-      existingUser.password
+      existingUser.password,
     );
 
     if (!isPasswordCorrect) {
       return NextResponse.json(
         { message: "Incorrect Email or Password", success: false },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -72,18 +80,18 @@ export async function POST(request) {
     ) {
       const total = existingUser.yourRating.reduce(
         (sum, r) => sum + (r.rating || 0),
-        0
+        0,
       );
       const avg = total / existingUser.yourRating.length;
       overallRating = avg.toFixed(1); // string, e.g. "4.3"
     }
+    existingUser.lastLogin = new Date(); // ⭐ update last login
 
-    // Persist latest rating on login
     if (existingUser.overallRating !== overallRating) {
       existingUser.overallRating = overallRating;
-      await existingUser.save();
     }
 
+    await existingUser.save(); // single save for both updates
     /* ===========================
        JWT TOKEN
     ============================ */
@@ -93,7 +101,7 @@ export async function POST(request) {
     };
 
     const token = jwt.sign(tokenData, process.env.SECRET_KEY, {
-      expiresIn: "1h",
+      expiresIn: "1d",
     });
 
     /* ===========================
@@ -134,7 +142,7 @@ export async function POST(request) {
     cookieStore.set("token", token, {
       httpOnly: true,
       sameSite: "lax",
-      maxAge: 60 * 60,
+      maxAge: 60 * 60 * 24, // 1 day
       path: "/",
     });
 
@@ -145,7 +153,7 @@ export async function POST(request) {
         success: true,
         token,
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     console.log("Login error:", error);
@@ -154,7 +162,7 @@ export async function POST(request) {
         message: "An error occurred in the login logic",
         success: false,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

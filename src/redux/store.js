@@ -18,6 +18,7 @@ import authSlice from "./authSlice.js";
 import jobSlice from "./jobSlice.js";
 import chatSlice from "./chatSlice.js";
 import paymentSlice from "./paymentSlice.js";
+import adminSlice from "./adminSlice.js";
 
 const persistConfig = {
   key: "my_current_project",
@@ -32,6 +33,7 @@ const rootReducer = combineReducers({
   realTimeNotification: rtnSlice,
   chat: chatSlice,
   payment: paymentSlice,
+  admin : adminSlice,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

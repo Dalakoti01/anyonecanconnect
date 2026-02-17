@@ -7,6 +7,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { setSelectedPayment } from "@/redux/paymentSlice";
 import DialogPaymentReciept from "./Dialog/DialogPaymentReciept";
 
+const DEFAULT_AVATAR =
+  "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
 const Transaction = () => {
   const dispatch = useDispatch();
   useGetAllClientsPayments();
@@ -26,167 +29,169 @@ const Transaction = () => {
     }
   });
 
+  const formatCurrency = (amount) =>
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+    }).format(amount);
+
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case "Completed":
+        return "text-green-600 bg-green-100";
+      case "Half":
+        return "text-yellow-600 bg-yellow-100";
+      case "Refunded":
+        return "text-blue-600 bg-blue-100";
+      default:
+        return "text-gray-600 bg-gray-100";
+    }
+  };
+
   return (
-    <div className="w-full">
-      <div className="pb-5 w-full min-h-screen h-full bg-[#F5F5F5]">
-        {/* Title */}
-        <div className="w-full flex justify-center">
-          <div className="mt-7 flex flex-col sm:flex-row sm:justify-between sm:items-center w-full max-w-7xl gap-3">
-            <h1 className="font-bold text-xl sm:text-2xl text-center sm:text-left">
-              Transaction History
-            </h1>
-          </div>
+    <div className="w-full pb-10 min-h-screen bg-[#F5F5F5]">
+      {/* Title */}
+      <div className="flex justify-center mt-7">
+        <div className="w-full max-w-7xl">
+          <h1 className="font-bold text-2xl">Transaction History</h1>
         </div>
+      </div>
 
-        {/* Stat Cards */}
-        <div className="w-full flex justify-center">
-          <div className="w-full max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-7">
-            {/* Total Transactions */}
-            <div className="shadow-2xl hover:-translate-y-2 transition-transform duration-300 border-b-4 border-blue-600 rounded-xl bg-white flex flex-col gap-4 p-5">
-              <h1 className="text-slate-500 text-sm sm:text-base">
-                Total Transactions
-              </h1>
-              <h1 className="font-bold text-xl sm:text-2xl">
-                {allPayments?.length}
-              </h1>
-              <div className="bg-slate-200 p-2 w-fit rounded-2xl text-blue-600 flex items-center gap-2">
-                <ArrowUp size={18} />
-                <p className="text-xs sm:text-sm">0 % from last month</p>
-              </div>
-            </div>
+      {/* Stats */}
+      <div className="flex justify-center">
+        <div className="w-full max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-7">
+          {/* Total */}
+          <StatCard title="Total Transactions" value={allPayments?.length} color="blue" />
 
-            {/* Pending Amount */}
-            <div className="shadow-2xl hover:-translate-y-2 transition-transform duration-300 border-b-4 border-pink-600 rounded-xl bg-white flex flex-col gap-4 p-5">
-              <h1 className="text-slate-500 text-sm sm:text-base">
-                Pending Amount
-              </h1>
-              <h1 className="font-bold text-xl sm:text-2xl">
-                {totalAmount - advanceTransaction}
-              </h1>
-              <div className="bg-slate-200 p-2 w-fit rounded-2xl text-pink-600 flex items-center gap-2">
-                <ArrowUp size={18} />
-                <p className="text-xs sm:text-sm">0 % from last month</p>
-              </div>
-            </div>
+          {/* Pending */}
+          <StatCard
+            title="Pending Amount"
+            value={formatCurrency(totalAmount - advanceTransaction)}
+            color="pink"
+          />
 
-            {/* Completed Amount */}
-            <div className="shadow-2xl hover:-translate-y-2 transition-transform duration-300 border-b-4 border-green-600 rounded-xl bg-white flex flex-col gap-4 p-5">
-              <h1 className="text-slate-500 text-sm sm:text-base">
-                Completed Amount
-              </h1>
-              <h1 className="font-bold text-xl sm:text-2xl">
-                {finalTransaction}
-              </h1>
-              <div className="bg-slate-200 p-2 w-fit rounded-2xl text-green-600 flex items-center gap-2">
-                <ArrowUp size={18} />
-                <p className="text-xs sm:text-sm">0 % from last month</p>
-              </div>
-            </div>
+          {/* Completed */}
+          <StatCard
+            title="Completed Amount"
+            value={formatCurrency(finalTransaction)}
+            color="green"
+          />
 
-            {/* Total Expenditure */}
-            <div className="shadow-2xl hover:-translate-y-2 transition-transform duration-300 border-b-4 border-red-600 rounded-xl bg-white flex flex-col gap-4 p-5">
-              <h1 className="text-slate-500 text-sm sm:text-base">
-                Total Expenditure
-              </h1>
-              <h1 className="font-bold text-xl sm:text-2xl">{totalAmount}</h1>
-              <div className="bg-slate-200 p-2 w-fit rounded-2xl text-red-600 flex items-center gap-2">
-                <ArrowUp size={18} />
-                <p className="text-xs sm:text-sm">0 % from last month</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-     {/* Table Header */}
-<div className="w-full flex justify-center overflow-x-auto">
-  <div className="bg-slate-100 text-xs sm:text-sm text-slate-600 p-4 mt-10 shadow-2xl rounded-lg w-full max-w-7xl">
-    {/* Mobile header */}
-    <div className="grid grid-cols-1 gap-2 sm:hidden">
-      <h1>Transaction ID</h1>
-      <h1>Freelancers Name</h1>
-      <h1>Service</h1>
-      <h1>Date</h1>
-      <h1>Amount</h1>
-      <h1>Status</h1>
-      <h1>Actions</h1>
-    </div>
-
-    {/* Desktop header */}
-    <div className="hidden sm:grid sm:grid-cols-7 gap-3">
-      <h1>Transaction ID</h1>
-      <h1>Freelancers Name</h1>
-      <h1>Service</h1>
-      <h1>Date</h1>
-      <h1>Amount</h1>
-      <h1>Status</h1>
-      <h1>Actions</h1>
-    </div>
-  </div>
-</div>
-
-{/* Table Body */}
-<div className="w-full flex justify-center">
-  <div className="max-w-7xl w-full mb-20 bg-white">
-    {allPayments?.map((payment) => (
-      <div
-        key={payment?._id}
-        className="p-4 border-b border-gray-200 hover:bg-slate-100 
-                   text-xs sm:text-sm 
-                   flex flex-col sm:grid sm:grid-cols-7 gap-4"
-      >
-        {/* Mobile layout */}
-        <div className="sm:hidden flex flex-col gap-1">
-          <p><span className="font-bold">Transaction ID:</span> {payment?._id}</p>
-          <p><span className="font-bold">Freelancer:</span> {payment?.freelancer?.fullName}</p>
-          <p><span className="font-bold">Service:</span> {payment?.job?.title}</p>
-          <p><span className="font-bold">Date:</span> {payment?.job?.createdAt.split("T")[0]}</p>
-          <p><span className="font-bold">Amount:</span> {payment?.amount}</p>
-          <div className="text-green-600 flex items-center w-fit px-2 py-1 bg-slate-200 rounded-xl">
-            <Dot size={20} />
-            <h1>Paid</h1>
-          </div>
-          <div className="flex gap-2 mt-2">
-            <File
-              onClick={() => {
-                setOpenDialog(true);
-                dispatch(setSelectedPayment(payment));
-              }}
-              className="cursor-pointer"
-              size={20}
-            />
-          </div>
-        </div>
-
-        {/* Desktop layout */}
-        <h1 className="hidden sm:block">{payment?._id}</h1>
-        <h1 className="hidden sm:block">{payment?.freelancer?.fullName}</h1>
-        <h1 className="hidden sm:block">{payment?.job?.title}</h1>
-        <h1 className="hidden sm:block">{payment?.job?.createdAt.split("T")[0]}</h1>
-        <h1 className="hidden sm:block">{payment?.amount}</h1>
-        <div className="hidden sm:flex text-green-600 justify-center items-center w-[70px] h-[40px] bg-slate-200 rounded-xl">
-          <Dot size={20} />
-          <h1>Paid</h1>
-        </div>
-        <div className="hidden sm:flex gap-2 mt-2">
-          <File
-            onClick={() => {
-              setOpenDialog(true);
-              dispatch(setSelectedPayment(payment));
-            }}
-            className="cursor-pointer"
-            size={20}
+          {/* Expenditure */}
+          <StatCard
+            title="Total Expenditure"
+            value={formatCurrency(totalAmount)}
+            color="red"
           />
         </div>
       </div>
-    ))}
-    <DialogPaymentReciept open={openDialog} setOpen={setOpenDialog} />
-  </div>
-</div>
 
+      {/* Table */}
+      <div className="flex justify-center mt-10 px-2">
+        <div className="w-full max-w-7xl bg-white shadow-xl rounded-xl overflow-hidden">
 
+          {/* Header */}
+          <div className="hidden sm:grid grid-cols-8 bg-slate-100 text-slate-600 text-sm font-semibold p-4">
+            <span>ID</span>
+            <span>Freelancer</span>
+            <span>Service</span>
+            <span>Type</span>
+            <span>Date</span>
+            <span>Amount</span>
+            <span>Status</span>
+            <span>Action</span>
+          </div>
+
+          {/* Body */}
+          {allPayments?.map((payment) => (
+            <div
+              key={payment?._id}
+              className="grid grid-cols-1 sm:grid-cols-8 gap-4 p-4 border-b hover:bg-slate-50 text-sm"
+            >
+              {/* ID */}
+              <span className="truncate font-medium text-slate-600">
+                {payment?._id.slice(-6).toUpperCase()}
+              </span>
+
+              {/* Freelancer */}
+              <div className="flex items-center gap-3">
+                <img
+                  src={
+                    payment?.freelancer?.profile?.profilePhoto ||
+                    DEFAULT_AVATAR
+                  }
+                  alt="freelancer"
+                  className="w-10 h-10 rounded-full object-cover border"
+                />
+                <div className="flex flex-col">
+                  <span className="font-medium">
+                    {payment?.freelancer?.fullName}
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    {payment?.freelancer?.email}
+                  </span>
+                </div>
+              </div>
+
+              {/* Service */}
+              <span className="capitalize">{payment?.job?.title}</span>
+
+              {/* Payment Type */}
+              <span className="text-xs px-2 py-1 w-fit bg-slate-200 rounded-full">
+                {payment?.paymentType}
+              </span>
+
+              {/* Date */}
+              <span>
+                {new Date(payment?.createdAt).toLocaleDateString()}
+              </span>
+
+              {/* Amount */}
+              <span className="font-semibold">
+                {formatCurrency(payment?.amount)}
+              </span>
+
+              {/* Status */}
+              <span
+                className={`flex items-center gap-1 text-xs px-2 py-1 w-fit rounded-full ${getStatusStyle(
+                  payment?.status
+                )}`}
+              >
+                <Dot size={14} />
+                {payment?.status}
+              </span>
+
+              {/* Action */}
+              <File
+                onClick={() => {
+                  setOpenDialog(true);
+                  dispatch(setSelectedPayment(payment));
+                }}
+                className="cursor-pointer text-slate-600 hover:text-black"
+                size={20}
+              />
+            </div>
+          ))}
+        </div>
       </div>
+
+      <DialogPaymentReciept open={openDialog} setOpen={setOpenDialog} />
     </div>
   );
 };
+
+/* Reusable Stat Card */
+const StatCard = ({ title, value, color }) => (
+  <div
+    className={`shadow-xl border-b-4 border-${color}-600 rounded-xl bg-white p-5 flex flex-col gap-3`}
+  >
+    <h2 className="text-slate-500 text-sm">{title}</h2>
+    <h1 className="font-bold text-xl">{value}</h1>
+    <div className={`bg-${color}-100 text-${color}-600 p-2 w-fit rounded-2xl flex items-center gap-2`}>
+      <ArrowUp size={16} />
+      <span className="text-xs">0% from last month</span>
+    </div>
+  </div>
+);
 
 export default Transaction;

@@ -39,7 +39,7 @@ const hiringSchema = new Schema(
 
     status: {
       type: String,
-      enum: ["Accepted", "Rejected", "Pending"],
+      enum: ["Accepted", "Rejected", "Pending","Paused"],
       default: "Pending",
     },
   },

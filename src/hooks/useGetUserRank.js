@@ -23,7 +23,7 @@ const useGetUserRank = () => {
             }
         }
         fetchUserRank()
-    },[dispatch,user])
+    },[dispatch])
   
 }
 
